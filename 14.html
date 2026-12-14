@@ -1,0 +1,3309 @@
+ <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillSwap — Peer-to-Peer Skill Exchange for College Students</title>
+    <meta
+      name="description"
+      content="Peer-to-peer skill exchange platform for college students with credit wallet, marketplace, booking system, and mentor desk."
+    />
+    <meta property="og:title" content="SkillSwap — Peer-to-Peer Skill Exchange" />
+    <meta
+      property="og:description"
+      content="Exchange campus skills with peer mentors using time-backed learning credits."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #eae5d9;
+        --bg-surface: rgba(255, 253, 248, 0.94);
+        --bg-subtle: #efebe0;
+        --text-primary: #111318;
+        --text-secondary: #43413b;
+        --text-muted: #69655c;
+        --accent-gold: #f2cc0c;
+        --accent-blue: #947200;
+        --accent-blue-hover: #785c00;
+        --accent-blue-soft: #fdf4c4;
+        --accent-green: #15803d;
+        --accent-green-soft: #e8faef;
+        --accent-amber: #a16207;
+        --accent-amber-soft: #fef6e4;
+        --accent-red: #dc2626;
+        --accent-red-soft: #feeceb;
+        --border-subtle: rgba(17, 19, 24, 0.09);
+        --border-strong: rgba(17, 19, 24, 0.16);
+        --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: var(--font-sans);
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(1000px 620px at 88% -6%, rgba(242, 204, 12, 0.2), transparent 58%),
+          radial-gradient(820px 560px at 14% 106%, rgba(21, 128, 61, 0.08), transparent 55%),
+          linear-gradient(180deg, #efebe1 0%, #e4decb 100%);
+        background-attachment: fixed;
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      button, input, select, textarea {
+        font-family: inherit;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .font-mono {
+        font-family: var(--font-mono);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      /* App Layout Shell */
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: flex;
+          flex-direction: column;
+          width: 260px;
+          position: fixed;
+          inset: 0 auto 0 0;
+          background: linear-gradient(180deg, #111318 0%, #191c24 58%, #12141b 100%);
+          border-right: 1px solid rgba(255, 255, 255, 0.08);
+          color: #f8fafc;
+          z-index: 30;
+          box-shadow: 10px 0 36px -14px rgba(17, 19, 24, 0.38);
+        }
+      }
+
+      .sidebar-brand {
+        height: 64px;
+        padding: 0 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #f2cc0c, #d9b400);
+        color: #111318;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(242, 204, 12, 0.35);
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 18px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: none;
+        background: transparent;
+        color: #a8a69e;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 150ms var(--ease-out), color 150ms var(--ease-out);
+        white-space: nowrap;
+        text-align: left;
+      }
+
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #ffffff;
+      }
+
+      .nav-btn.active {
+        background: rgba(242, 204, 12, 0.14);
+        color: #f2cc0c;
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px rgba(242, 204, 12, 0.42);
+      }
+
+      .nav-btn-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+
+      .nav-badge {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #f3f1ea;
+      }
+
+      .nav-btn.active .nav-badge {
+        background: #f2cc0c;
+        color: #111318;
+      }
+
+      .sidebar-footer {
+        padding: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(10, 11, 15, 0.55);
+        color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sidebar-footer .font-mono {
+        color: #f2cc0c !important;
+      }
+
+      .member-mini {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 1px solid var(--border-subtle);
+        background: #e2e8f0;
+        flex-shrink: 0;
+      }
+
+      /* Main Container */
+      .main-wrapper {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 76px;
+      }
+
+      @media (min-width: 1024px) {
+        .main-wrapper {
+          padding-left: 260px;
+          padding-bottom: 0;
+        }
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(239, 235, 225, 0.84);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .topbar-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 0 16px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .topbar-inner { padding: 0 28px; }
+      }
+
+      .topbar-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .mobile-brand-icon {
+        display: flex;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #f2cc0c;
+        color: #111318;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-brand-icon { display: none; }
+      }
+
+      .topbar-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-sub {
+        display: none;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      @media (min-width: 768px) {
+        .topbar-sub { display: block; }
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .wallet-chip-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: rgba(255, 253, 248, 0.9);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 150ms var(--ease-out);
+      }
+
+      .wallet-chip-btn:hover {
+        background: var(--accent-blue-soft);
+        border-color: rgba(242, 204, 12, 0.7);
+      }
+
+      .member-dropdown-wrap {
+        position: relative;
+      }
+
+      .member-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 10px 5px 6px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .member-trigger-name {
+        display: none;
+        max-width: 130px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      @media (min-width: 640px) {
+        .member-trigger-name { display: inline; }
+      }
+
+      .member-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        width: 280px;
+        background: #fff;
+        border: 1px solid var(--border-strong);
+        border-radius: 16px;
+        box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+        padding: 8px;
+        z-index: 45;
+      }
+
+      .member-option {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: background 140ms;
+      }
+
+      .member-option:hover { background: #f8fafc; }
+      .member-option.selected { background: var(--accent-blue-soft); color: var(--accent-blue-hover); }
+
+      /* Viewport */
+      .page-viewport {
+        max-width: 1220px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+
+      @media (min-width: 640px) {
+        .page-viewport { padding: 30px 28px; }
+      }
+
+      .view-enter {
+        animation: fadeSlideUp 180ms var(--ease-out) both;
+      }
+
+      @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* 3D Tactile Surfaces & Perspective Tilt */
+      .surface-3d {
+        background: linear-gradient(165deg, rgba(255, 253, 248, 0.96) 0%, rgba(245, 241, 230, 0.92) 100%);
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        box-shadow:
+          0 2px 4px rgba(17, 19, 24, 0.04),
+          0 14px 32px -10px rgba(17, 19, 24, 0.09),
+          inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      }
+
+      .tilt-card {
+        position: relative;
+        background: linear-gradient(165deg, rgba(255, 253, 248, 0.96) 0%, rgba(245, 241, 230, 0.92) 100%);
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        box-shadow:
+          0 2px 4px rgba(17, 19, 24, 0.04),
+          0 12px 28px -10px rgba(17, 19, 24, 0.09),
+          inset 0 1px 0 rgba(255, 255, 255, 0.98);
+        transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out);
+        transform-style: preserve-3d;
+        overflow: hidden;
+      }
+
+      .tilt-card:hover {
+        border-color: rgba(242, 204, 12, 0.65);
+        box-shadow:
+          0 8px 18px rgba(17, 19, 24, 0.06),
+          0 22px 40px -12px rgba(242, 204, 12, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 1);
+      }
+
+      .bg-arch-grid {
+        background-image:
+          linear-gradient(to right, rgba(17, 19, 24, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(17, 19, 24, 0.035) 1px, transparent 1px),
+          linear-gradient(165deg, rgba(255, 253, 248, 0.97) 0%, rgba(245, 240, 224, 0.93) 100%);
+        background-size: 32px 32px, 32px 32px, 100% 100%;
+      }
+
+      /* Interactive 3D Credit Pass */
+      .perspective-stage {
+        perspective: 1100px;
+      }
+
+      .credit-pass-3d {
+        position: relative;
+        border-radius: 18px;
+        padding: 24px;
+        color: #fff;
+        transform-style: preserve-3d;
+        transform: rotateX(-3deg) rotateY(5deg);
+        transition: transform 180ms var(--ease-out);
+        background: linear-gradient(140deg, #111318 0%, #1d2028 54%, #3c3208 100%);
+        box-shadow:
+          0 24px 48px -14px rgba(17, 19, 24, 0.48),
+          0 8px 22px -6px rgba(242, 204, 12, 0.24),
+          inset 0 1px 0 rgba(242, 204, 12, 0.35);
+        user-select: none;
+        overflow: hidden;
+      }
+
+      .credit-pass-glare {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(420px circle at 75% 25%, rgba(242, 204, 12, 0.18), transparent 55%);
+      }
+
+      .credit-coin-emblem {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        border: 1px solid rgba(242, 204, 12, 0.48);
+        background: linear-gradient(135deg, rgba(242, 204, 12, 0.28), rgba(217, 180, 0, 0.42));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translateZ(32px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+        flex-shrink: 0;
+      }
+
+      /* Grids & Utilities */
+      .stack-lg { display: flex; flex-direction: column; gap: 28px; }
+      .stack-md { display: flex; flex-direction: column; gap: 20px; }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: 7fr 5fr;
+          align-items: stretch;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      }
+
+      .split-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      @media (min-width: 1024px) {
+        .split-grid { grid-template-columns: 7fr 5fr; align-items: start; }
+      }
+
+      .market-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      @media (min-width: 768px) {
+        .market-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      @media (min-width: 1200px) {
+        .market-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      .mentor-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      @media (min-width: 1200px) {
+        .mentor-grid { grid-template-columns: 5fr 7fr; align-items: start; }
+      }
+
+      /* Buttons & Inputs */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 150ms var(--ease-out);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: #f2cc0c;
+        color: #111318;
+        font-weight: 700;
+        box-shadow: 0 3px 12px rgba(242, 204, 12, 0.34);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: #e0bc00;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 253, 248, 0.92);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: #fffdf5;
+        border-color: rgba(17, 19, 24, 0.28);
+      }
+
+      .btn-green {
+        background: var(--accent-green);
+        color: #fff;
+      }
+
+      .btn-green:hover:not(:disabled) { background: #15803d; }
+
+      .btn-danger {
+        background: var(--accent-red);
+        color: #fff;
+      }
+
+      .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+      .btn-danger-outline {
+        background: rgba(255, 253, 248, 0.92);
+        color: var(--accent-red);
+        border-color: var(--border-strong);
+      }
+
+      .btn-danger-outline:hover:not(:disabled) {
+        background: var(--accent-red-soft);
+        border-color: rgba(220, 38, 38, 0.3);
+      }
+
+      .input-field {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 11px;
+        border: 1px solid var(--border-strong);
+        background: rgba(255, 253, 248, 0.85);
+        color: var(--text-primary);
+        font-size: 13px;
+        transition: all 140ms;
+      }
+
+      .input-field:focus {
+        outline: none;
+        background: #fff;
+        border-color: #c29e00;
+        box-shadow: 0 0 0 3px rgba(242, 204, 12, 0.25);
+      }
+
+      .tab-pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tab-btn {
+        padding: 7px 13px;
+        border-radius: 9px;
+        border: none;
+        background: #f1f5f9;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 140ms;
+      }
+
+      .tab-btn:hover { color: var(--text-primary); background: #e2e8f0; }
+      .tab-btn.active { background: var(--text-primary); color: #fff; }
+
+      /* Table */
+      .table-wrap { overflow-x: auto; }
+      table.ledger-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      table.ledger-table th {
+        padding: 12px 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      table.ledger-table td {
+        padding: 14px 20px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+      }
+      table.ledger-table tr:hover td {
+        background: #fafcff;
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(11, 19, 43, 0.45);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 580px;
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 28px 60px -12px rgba(11, 19, 43, 0.28);
+        overflow: hidden;
+      }
+
+      /* Mobile Bottom Bar (<= 62px height, <15% mobile viewport) */
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        inset-x: 0;
+        z-index: 35;
+        background: rgba(17, 19, 24, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        padding: 5px 4px;
+        gap: 2px;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-nav { display: none; }
+      }
+
+      .mobile-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #a8a69e;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .mobile-nav-btn.active {
+        color: #f2cc0c;
+        background: rgba(242, 204, 12, 0.16);
+      }
+
+      /* Toast Stack */
+      .toast-stack {
+        position: fixed;
+        bottom: 76px;
+        right: 16px;
+        z-index: 70;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: min(370px, calc(100vw - 32px));
+        pointer-events: none;
+      }
+
+      @media (min-width: 1024px) {
+        .toast-stack { bottom: 24px; right: 24px; }
+      }
+
+      .toast-item {
+        pointer-events: auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #fffdf8;
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 14px 32px -8px rgba(17, 19, 24, 0.18);
+      }
+
+      .toast-item.success { border-color: #bbf7d0; }
+      .toast-item.error { border-color: #fecaca; }
+      .toast-item.info { border-color: #f2cc0c; }
+
+      .hero-media-box {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        min-height: 175px;
+        flex: 1;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .hero-media-box img {
+        width: 100%;
+        height: 100%;
+        max-height: 215px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .hero-media-scrim {
+        position: absolute;
+        inset: auto 0 0 0;
+        background: linear-gradient(to top, rgba(11, 19, 43, 0.8), rgba(11, 19, 43, 0.28) 65%, transparent);
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .roll-box {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: rgba(255, 255, 255, 0.96);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .alert-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .alert-banner.error { background: var(--accent-red-soft); border: 1px solid #fecaca; color: #991b1b; }
+      .alert-banner.warn { background: var(--accent-amber-soft); border: 1px solid #fde68a; color: #78350f; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tilt-card, .credit-pass-3d, .view-enter {
+          transition: none !important;
+          animation: none !important;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'skillswap_app_state_v1';
+        const STARTING_CREDITS = 10;
+        const MAX_ACTIVE_BOOKINGS = 3;
+        const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+        const HERO_3D_IMAGE = '/src/assets/images/hero_skillswap_3d_1797239368732.jpg';
+
+        const CATEGORIES = [
+          'All',
+          'Engineering & Code',
+          'Product & Design',
+          'Data & Math',
+          'Career & Writing',
+          'Audio & Media',
+        ];
+        const OFFER_CATEGORIES = CATEGORIES.slice(1);
+        const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+        const ICONS = {
+          logo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+          dashboard: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+          marketplace: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+          wallet: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+          sessions: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></svg>',
+          mentor: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+          starFilled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+          starEmpty: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+          check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+          alert: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+          close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+          reset: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+          download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+          plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+          trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+          chevronDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+          search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+          clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+          edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>',
+          arrowRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+        };
+
+        // --- Helpers ---
+        function esc(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function isoOffset(baseMs, offsetMs) {
+          const target = new Date(baseMs + offsetMs);
+          target.setSeconds(0, 0);
+          target.setMinutes(Math.round(target.getMinutes() / 5) * 5);
+          return target.toISOString();
+        }
+
+        function formatSessionDateTime(iso) {
+          return new Date(iso).toLocaleString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          });
+        }
+
+        function formatRelativeTime(iso) {
+          const diffMs = new Date(iso).getTime() - Date.now();
+          const absMs = Math.abs(diffMs);
+          const mins = Math.round(absMs / 60000);
+          const hours = Math.round(absMs / 3600000);
+          const days = Math.round(absMs / 86400000);
+          if (diffMs >= 0) {
+            if (mins < 60) return 'in ' + mins + 'm';
+            if (hours < 24) return 'in ' + hours + 'h';
+            return 'in ' + days + 'd';
+          }
+          if (mins < 60) return mins + 'm ago';
+          if (hours < 24) return hours + 'h ago';
+          return days + 'd ago';
+        }
+
+        function toLocalDateTimeInput(date) {
+          const pad = (n) => String(n).padStart(2, '0');
+          return (
+            date.getFullYear() +
+            '-' +
+            pad(date.getMonth() + 1) +
+            '-' +
+            pad(date.getDate()) +
+            'T' +
+            pad(date.getHours()) +
+            ':' +
+            pad(date.getMinutes())
+          );
+        }
+
+        function defaultFutureSlot(hoursAhead) {
+          const d = new Date(Date.now() + (hoursAhead || 24) * 3600000);
+          d.setMinutes(0, 0, 0);
+          return toLocalDateTimeInput(d);
+        }
+
+        function hasTimeOverlap(startA, durAMin, startB, durBMin) {
+          const endA = startA + durAMin * 60000;
+          const endB = startB + durBMin * 60000;
+          return startA < endB && startB < endA;
+        }
+
+        function getOfferAvgRating(offer) {
+          if (!offer.ratingCount) return 0;
+          return Number((offer.ratingSum / offer.ratingCount).toFixed(1));
+        }
+
+        function calculateBalance(memberId, transactions) {
+          const net = transactions
+            .filter((t) => t.memberId === memberId)
+            .reduce((sum, t) => sum + t.amount, 0);
+          return STARTING_CREDITS + net;
+        }
+
+        // --- Seed Data (14 Realistic Offers, 5 Members, Double-Entry Ledger) ---
+        function createSeedState() {
+          const now = Date.now();
+          const MIN = 60000;
+          const HOUR = 60 * MIN;
+          const DAY = 24 * HOUR;
+
+          const members = [
+            {
+              id: 'm1',
+              name: 'Aarav Mehta',
+              department: 'Computer Science & Eng.',
+              year: 'Junior (Year 3)',
+              rollNumber: 'ROLL-NO-PLACEHOLDER',
+              isRollPlaceholder: true,
+              avatarUrl: '/src/assets/images/avatar_aarav_mehta_1797239369225.jpg',
+              bio: 'Systems architecture lead and full-stack teaching fellow helping peers ship clean TypeScript and backend APIs.',
+            },
+            {
+              id: 'm2',
+              name: 'Maya Lin',
+              department: 'Human-Computer Interaction',
+              year: 'Senior (Year 4)',
+              rollNumber: '2025-HCI-0118',
+              isRollPlaceholder: false,
+              avatarUrl: '/src/assets/images/avatar_maya_lin_1797239370770.jpg',
+              bio: 'Product designer focused on Figma design systems, interactive prototyping, and portfolio critiques.',
+            },
+            {
+              id: 'm3',
+              name: "Liam O'Connor",
+              department: 'Mechanical & Robotics Eng.',
+              year: 'Senior (Year 4)',
+              rollNumber: '2025-ME-0304',
+              isRollPlaceholder: false,
+              avatarUrl: '/src/assets/images/avatar_liam_oconnor_1797239370974.jpg',
+              bio: 'Robotics lab coordinator specializing in SolidWorks CAD, 3D printing tolerances, and embedded C++.',
+            },
+            {
+              id: 'm4',
+              name: 'Priya Sharma',
+              department: 'Applied Data Science',
+              year: 'Junior (Year 3)',
+              rollNumber: '2026-DS-0247',
+              isRollPlaceholder: false,
+              avatarUrl: '/src/assets/images/avatar_priya_sharma_1797239371274.jpg',
+              bio: 'Undergraduate research assistant in statistical modeling, Python data pipelines, and linear algebra.',
+            },
+            {
+              id: 'm5',
+              name: 'Marcus Cole',
+              department: 'Economics & Sonic Arts',
+              year: 'Sophomore (Year 2)',
+              rollNumber: '2027-EC-0519',
+              isRollPlaceholder: false,
+              avatarUrl: '/src/assets/images/avatar_marcus_cole_1797239371302.jpg',
+              bio: 'Econometrics peer tutor and campus studio producer teaching Ableton Live and presentation storytelling.',
+            },
+          ];
+
+          const tPast3Days = isoOffset(now, -3 * DAY);
+          const tPast2Days = isoOffset(now, -2 * DAY + 2 * HOUR);
+          const tPast1Day = isoOffset(now, -1 * DAY + 3 * HOUR);
+          const tStarted1HrAgo = isoOffset(now, -1 * HOUR);
+          const tStarted45MinAgo = isoOffset(now, -45 * MIN);
+          const tIn45Min = isoOffset(now, 45 * MIN);
+          const tIn5Hours = isoOffset(now, 5 * HOUR);
+          const tTomorrow10 = isoOffset(now, 1 * DAY + 2 * HOUR);
+          const tTomorrow14 = isoOffset(now, 1 * DAY + 6 * HOUR);
+          const tDay2_11 = isoOffset(now, 2 * DAY + 3 * HOUR);
+          const tDay2_16 = isoOffset(now, 2 * DAY + 8 * HOUR);
+          const tDay3_10 = isoOffset(now, 3 * DAY + 2 * HOUR);
+          const tDay3_15 = isoOffset(now, 3 * DAY + 7 * HOUR);
+          const tDay4_11 = isoOffset(now, 4 * DAY + 3 * HOUR);
+          const tDay4_17 = isoOffset(now, 4 * DAY + 9 * HOUR);
+          const tDay5_13 = isoOffset(now, 5 * DAY + 4 * HOUR);
+          const tDay6_10 = isoOffset(now, 6 * DAY + 1 * HOUR);
+
+          const offers = [
+            {
+              id: 'off-1',
+              title: 'React & TypeScript Architecture',
+              description: 'Clean state management, custom hooks, strict TypeScript patterns, and debugging real campus project repos.',
+              mentorId: 'm1',
+              category: 'Engineering & Code',
+              level: 'Intermediate',
+              duration: 60,
+              creditCost: 4,
+              ratingSum: 19.6,
+              ratingCount: 4,
+              createdAt: isoOffset(now, -10 * DAY),
+              slots: [
+                { id: 'slot-1a', startTime: tPast3Days, isBooked: true, bookedByBookingId: 'BK-1001' },
+                { id: 'slot-1b', startTime: tTomorrow14, isBooked: false },
+                { id: 'slot-1c', startTime: tDay3_10, isBooked: false },
+                { id: 'slot-1d', startTime: tDay5_13, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-2',
+              title: 'System Design & API Architecture',
+              description: 'Design scalable REST APIs, database schemas, caching strategies, and prepare for internship system interviews.',
+              mentorId: 'm1',
+              category: 'Engineering & Code',
+              level: 'Advanced',
+              duration: 60,
+              creditCost: 3,
+              ratingSum: 9.6,
+              ratingCount: 2,
+              createdAt: isoOffset(now, -9 * DAY),
+              slots: [
+                { id: 'slot-2a', startTime: tStarted1HrAgo, isBooked: true, bookedByBookingId: 'BK-1004' },
+                { id: 'slot-2b', startTime: tDay2_16, isBooked: false },
+                { id: 'slot-2c', startTime: tDay4_11, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-3',
+              title: 'Technical Interview Mock & DSA',
+              description: 'Timed 30-minute coding round covering trees, graphs, and dynamic programming with structured verbal feedback.',
+              mentorId: 'm1',
+              category: 'Career & Writing',
+              level: 'Intermediate',
+              duration: 30,
+              creditCost: 2,
+              ratingSum: 14.4,
+              ratingCount: 3,
+              createdAt: isoOffset(now, -8 * DAY),
+              slots: [
+                { id: 'slot-3a', startTime: tDay2_11, isBooked: false },
+                { id: 'slot-3b', startTime: tDay3_15, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-4',
+              title: 'Figma Auto-Layout & Design Systems',
+              description: 'Build responsive component libraries, design tokens, and developer-ready handoff specs in Figma.',
+              mentorId: 'm2',
+              category: 'Product & Design',
+              level: 'Beginner',
+              duration: 60,
+              creditCost: 2,
+              ratingSum: 24.5,
+              ratingCount: 5,
+              createdAt: isoOffset(now, -12 * DAY),
+              slots: [
+                { id: 'slot-4a', startTime: tPast1Day, isBooked: true, bookedByBookingId: 'BK-1003' },
+                { id: 'slot-4b', startTime: tTomorrow10, isBooked: false },
+                { id: 'slot-4c', startTime: tDay3_10, isBooked: false },
+                { id: 'slot-4d', startTime: tDay6_10, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-5',
+              title: 'Motion Micro-Interactions in Framer',
+              description: 'Craft crisp spring physics, layout transitions, and interactive portfolio case studies without heavy bloat.',
+              mentorId: 'm2',
+              category: 'Product & Design',
+              level: 'Intermediate',
+              duration: 60,
+              creditCost: 3,
+              ratingSum: 14.7,
+              ratingCount: 3,
+              createdAt: isoOffset(now, -7 * DAY),
+              slots: [
+                { id: 'slot-5a', startTime: tStarted45MinAgo, isBooked: true, bookedByBookingId: 'BK-1007' },
+                { id: 'slot-5b', startTime: tDay2_16, isBooked: false },
+                { id: 'slot-5c', startTime: tDay4_17, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-6',
+              title: 'UX Case Study & Portfolio Review',
+              description: 'Line-by-line review of your internship design portfolio, storytelling clarity, and visual hierarchy.',
+              mentorId: 'm2',
+              category: 'Career & Writing',
+              level: 'Beginner',
+              duration: 30,
+              creditCost: 1,
+              ratingSum: 19.2,
+              ratingCount: 4,
+              createdAt: isoOffset(now, -6 * DAY),
+              slots: [
+                { id: 'slot-6a', startTime: tTomorrow14, isBooked: false },
+                { id: 'slot-6b', startTime: tDay4_11, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-7',
+              title: 'CAD & 3D Rapid Prototyping',
+              description: 'Parametric part modeling in SolidWorks, assembly constraints, and export settings for campus 3D printers.',
+              mentorId: 'm3',
+              category: 'Product & Design',
+              level: 'Intermediate',
+              duration: 60,
+              creditCost: 3,
+              ratingSum: 14.1,
+              ratingCount: 3,
+              createdAt: isoOffset(now, -11 * DAY),
+              slots: [
+                { id: 'slot-7a', startTime: tIn5Hours, isBooked: true, bookedByBookingId: 'BK-1005' },
+                { id: 'slot-7b', startTime: tDay2_11, isBooked: false },
+                { id: 'slot-7c', startTime: tDay5_13, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-8',
+              title: 'Embedded C++ & Arduino Sensors',
+              description: 'Interrupts, I2C/SPI sensor wiring, PID control basics, and clean firmware structure for robotics clubs.',
+              mentorId: 'm3',
+              category: 'Engineering & Code',
+              level: 'Beginner',
+              duration: 60,
+              creditCost: 2,
+              ratingSum: 9.2,
+              ratingCount: 2,
+              createdAt: isoOffset(now, -5 * DAY),
+              slots: [
+                { id: 'slot-8a', startTime: tTomorrow10, isBooked: false },
+                { id: 'slot-8b', startTime: tDay3_15, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-9',
+              title: 'Calculus III & Vector Fields Clinic',
+              description: 'Intuitive walkthroughs of line integrals, Stokes theorem, and past midterm problem sets.',
+              mentorId: 'm3',
+              category: 'Data & Math',
+              level: 'Intermediate',
+              duration: 30,
+              creditCost: 1,
+              ratingSum: 13.8,
+              ratingCount: 3,
+              createdAt: isoOffset(now, -4 * DAY),
+              slots: [
+                { id: 'slot-9a', startTime: tDay2_16, isBooked: false },
+                { id: 'slot-9b', startTime: tDay4_17, isBooked: false },
+                { id: 'slot-9c', startTime: tDay6_10, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-10',
+              title: 'Python & Pandas Data Wrangling',
+              description: 'Clean messy datasets, vectorized transforms, pivot workflows, and publication-grade Matplotlib visuals.',
+              mentorId: 'm4',
+              category: 'Data & Math',
+              level: 'Beginner',
+              duration: 60,
+              creditCost: 3,
+              ratingSum: 24.8,
+              ratingCount: 5,
+              createdAt: isoOffset(now, -14 * DAY),
+              slots: [
+                { id: 'slot-10a', startTime: tPast2Days, isBooked: true, bookedByBookingId: 'BK-1002' },
+                { id: 'slot-10b', startTime: tTomorrow14, isBooked: false },
+                { id: 'slot-10c', startTime: tDay3_10, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-11',
+              title: 'Linear Algebra Exam Sprint',
+              description: 'Eigenvalues, SVD intuition, orthogonal projections, and rapid proof techniques before finals.',
+              mentorId: 'm4',
+              category: 'Data & Math',
+              level: 'Advanced',
+              duration: 60,
+              creditCost: 2,
+              ratingSum: 19.6,
+              ratingCount: 4,
+              createdAt: isoOffset(now, -9 * DAY),
+              slots: [
+                { id: 'slot-11a', startTime: tTomorrow10, isBooked: true, bookedByBookingId: 'BK-1006' },
+              ],
+            },
+            {
+              id: 'off-12',
+              title: 'Applied SQL & Analytics Queries',
+              description: 'Window functions, CTEs, query execution plans, and turning raw tables into crisp analytical metrics.',
+              mentorId: 'm4',
+              category: 'Engineering & Code',
+              level: 'Intermediate',
+              duration: 30,
+              creditCost: 2,
+              ratingSum: 9.4,
+              ratingCount: 2,
+              createdAt: isoOffset(now, -3 * DAY),
+              slots: [
+                { id: 'slot-12a', startTime: tDay2_11, isBooked: false },
+                { id: 'slot-12b', startTime: tDay5_13, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-13',
+              title: 'Ableton Live & Lo-Fi Mixing',
+              description: 'EQ carving, sidechain compression, drum groove humanization, and mastering demos for student creators.',
+              mentorId: 'm5',
+              category: 'Audio & Media',
+              level: 'Beginner',
+              duration: 30,
+              creditCost: 2,
+              ratingSum: 14.4,
+              ratingCount: 3,
+              createdAt: isoOffset(now, -8 * DAY),
+              slots: [
+                { id: 'slot-13a', startTime: tIn45Min, isBooked: true, bookedByBookingId: 'BK-1008' },
+                { id: 'slot-13b', startTime: tDay3_15, isBooked: false },
+                { id: 'slot-13c', startTime: tDay6_10, isBooked: false },
+              ],
+            },
+            {
+              id: 'off-14',
+              title: 'Pitch Deck Storytelling & Public Speaking',
+              description: 'Structure hackathon demos, startup pitch narratives, and calm stage delivery in 30-minute drills.',
+              mentorId: 'm5',
+              category: 'Career & Writing',
+              level: 'Intermediate',
+              duration: 60,
+              creditCost: 5,
+              ratingSum: 19.5,
+              ratingCount: 4,
+              createdAt: isoOffset(now, -5 * DAY),
+              slots: [
+                { id: 'slot-14a', startTime: tDay2_16, isBooked: false },
+                { id: 'slot-14b', startTime: tDay4_11, isBooked: false },
+              ],
+            },
+          ];
+
+          const bookings = [
+            {
+              id: 'BK-1001', offerId: 'off-1', slotId: 'slot-1a',
+              skillTitle: 'React & TypeScript Architecture', category: 'Engineering & Code',
+              mentorId: 'm1', mentorName: 'Aarav Mehta',
+              learnerId: 'm5', learnerName: 'Marcus Cole', learnerRollNumber: '2027-EC-0519',
+              startTime: tPast3Days, duration: 60, creditsSpent: 4, status: 'completed',
+              createdAt: isoOffset(now, -5 * DAY), completedAt: isoOffset(now, -3 * DAY + HOUR), rating: 5,
+            },
+            {
+              id: 'BK-1002', offerId: 'off-10', slotId: 'slot-10a',
+              skillTitle: 'Python & Pandas Data Wrangling', category: 'Data & Math',
+              mentorId: 'm4', mentorName: 'Priya Sharma',
+              learnerId: 'm1', learnerName: 'Aarav Mehta', learnerRollNumber: 'ROLL-NO-PLACEHOLDER',
+              startTime: tPast2Days, duration: 60, creditsSpent: 3, status: 'completed',
+              createdAt: isoOffset(now, -4 * DAY), completedAt: isoOffset(now, -2 * DAY + 3 * HOUR), rating: 5,
+            },
+            {
+              id: 'BK-1003', offerId: 'off-4', slotId: 'slot-4a',
+              skillTitle: 'Figma Auto-Layout & Design Systems', category: 'Product & Design',
+              mentorId: 'm2', mentorName: 'Maya Lin',
+              learnerId: 'm3', learnerName: "Liam O'Connor", learnerRollNumber: '2025-ME-0304',
+              startTime: tPast1Day, duration: 60, creditsSpent: 2, status: 'completed',
+              createdAt: isoOffset(now, -3 * DAY), completedAt: isoOffset(now, -1 * DAY + 4 * HOUR), rating: 5,
+            },
+            {
+              id: 'BK-1004', offerId: 'off-2', slotId: 'slot-2a',
+              skillTitle: 'System Design & API Architecture', category: 'Engineering & Code',
+              mentorId: 'm1', mentorName: 'Aarav Mehta',
+              learnerId: 'm2', learnerName: 'Maya Lin', learnerRollNumber: '2025-HCI-0118',
+              startTime: tStarted1HrAgo, duration: 60, creditsSpent: 3, status: 'booked',
+              createdAt: isoOffset(now, -2 * DAY),
+            },
+            {
+              id: 'BK-1005', offerId: 'off-7', slotId: 'slot-7a',
+              skillTitle: 'CAD & 3D Rapid Prototyping', category: 'Product & Design',
+              mentorId: 'm3', mentorName: "Liam O'Connor",
+              learnerId: 'm1', learnerName: 'Aarav Mehta', learnerRollNumber: 'ROLL-NO-PLACEHOLDER',
+              startTime: tIn5Hours, duration: 60, creditsSpent: 3, status: 'booked',
+              createdAt: isoOffset(now, -1 * DAY),
+            },
+            {
+              id: 'BK-1006', offerId: 'off-11', slotId: 'slot-11a',
+              skillTitle: 'Linear Algebra Exam Sprint', category: 'Data & Math',
+              mentorId: 'm4', mentorName: 'Priya Sharma',
+              learnerId: 'm5', learnerName: 'Marcus Cole', learnerRollNumber: '2027-EC-0519',
+              startTime: tTomorrow10, duration: 60, creditsSpent: 2, status: 'booked',
+              createdAt: isoOffset(now, -18 * HOUR),
+            },
+            {
+              id: 'BK-1007', offerId: 'off-5', slotId: 'slot-5a',
+              skillTitle: 'Motion Micro-Interactions in Framer', category: 'Product & Design',
+              mentorId: 'm2', mentorName: 'Maya Lin',
+              learnerId: 'm4', learnerName: 'Priya Sharma', learnerRollNumber: '2026-DS-0247',
+              startTime: tStarted45MinAgo, duration: 60, creditsSpent: 3, status: 'booked',
+              createdAt: isoOffset(now, -20 * HOUR),
+            },
+            {
+              id: 'BK-1008', offerId: 'off-13', slotId: 'slot-13a',
+              skillTitle: 'Ableton Live & Lo-Fi Mixing', category: 'Audio & Media',
+              mentorId: 'm5', mentorName: 'Marcus Cole',
+              learnerId: 'm1', learnerName: 'Aarav Mehta', learnerRollNumber: 'ROLL-NO-PLACEHOLDER',
+              startTime: tIn45Min, duration: 30, creditsSpent: 2, status: 'booked',
+              createdAt: isoOffset(now, -12 * HOUR),
+            },
+            {
+              id: 'BK-1009', offerId: 'off-3', slotId: 'slot-3b',
+              skillTitle: 'Technical Interview Mock & DSA', category: 'Career & Writing',
+              mentorId: 'm1', mentorName: 'Aarav Mehta',
+              learnerId: 'm5', learnerName: 'Marcus Cole', learnerRollNumber: '2027-EC-0519',
+              startTime: tDay3_15, duration: 30, creditsSpent: 2, status: 'cancelled',
+              createdAt: isoOffset(now, -2 * DAY), cancelledAt: isoOffset(now, -1 * DAY), refundCredits: 2,
+            },
+          ];
+
+          const transactions = [
+            { id: 'TX-2001', memberId: 'm5', amount: -4, type: 'booking_debit', description: 'Booked session with Aarav Mehta', relatedBookingId: 'BK-1001', skillTitle: 'React & TypeScript Architecture', timestamp: isoOffset(now, -5 * DAY) },
+            { id: 'TX-2002', memberId: 'm1', amount: 4, type: 'mentor_credit', description: 'Completed mentoring for Marcus Cole', relatedBookingId: 'BK-1001', skillTitle: 'React & TypeScript Architecture', timestamp: isoOffset(now, -3 * DAY + HOUR) },
+            { id: 'TX-2003', memberId: 'm1', amount: -3, type: 'booking_debit', description: 'Booked session with Priya Sharma', relatedBookingId: 'BK-1002', skillTitle: 'Python & Pandas Data Wrangling', timestamp: isoOffset(now, -4 * DAY) },
+            { id: 'TX-2004', memberId: 'm4', amount: 3, type: 'mentor_credit', description: 'Completed mentoring for Aarav Mehta', relatedBookingId: 'BK-1002', skillTitle: 'Python & Pandas Data Wrangling', timestamp: isoOffset(now, -2 * DAY + 3 * HOUR) },
+            { id: 'TX-2005', memberId: 'm3', amount: -2, type: 'booking_debit', description: 'Booked session with Maya Lin', relatedBookingId: 'BK-1003', skillTitle: 'Figma Auto-Layout & Design Systems', timestamp: isoOffset(now, -3 * DAY) },
+            { id: 'TX-2006', memberId: 'm2', amount: 2, type: 'mentor_credit', description: "Completed mentoring for Liam O'Connor", relatedBookingId: 'BK-1003', skillTitle: 'Figma Auto-Layout & Design Systems', timestamp: isoOffset(now, -1 * DAY + 4 * HOUR) },
+            { id: 'TX-2007', memberId: 'm2', amount: -3, type: 'booking_debit', description: 'Booked session with Aarav Mehta', relatedBookingId: 'BK-1004', skillTitle: 'System Design & API Architecture', timestamp: isoOffset(now, -2 * DAY) },
+            { id: 'TX-2008', memberId: 'm1', amount: -3, type: 'booking_debit', description: "Booked session with Liam O'Connor", relatedBookingId: 'BK-1005', skillTitle: 'CAD & 3D Rapid Prototyping', timestamp: isoOffset(now, -1 * DAY) },
+            { id: 'TX-2009', memberId: 'm5', amount: -2, type: 'booking_debit', description: 'Booked session with Priya Sharma', relatedBookingId: 'BK-1006', skillTitle: 'Linear Algebra Exam Sprint', timestamp: isoOffset(now, -18 * HOUR) },
+            { id: 'TX-2010', memberId: 'm4', amount: -3, type: 'booking_debit', description: 'Booked session with Maya Lin', relatedBookingId: 'BK-1007', skillTitle: 'Motion Micro-Interactions in Framer', timestamp: isoOffset(now, -20 * HOUR) },
+            { id: 'TX-2011', memberId: 'm1', amount: -2, type: 'booking_debit', description: 'Booked session with Marcus Cole', relatedBookingId: 'BK-1008', skillTitle: 'Ableton Live & Lo-Fi Mixing', timestamp: isoOffset(now, -12 * HOUR) },
+            { id: 'TX-2012', memberId: 'm5', amount: -2, type: 'booking_debit', description: 'Booked session with Aarav Mehta', relatedBookingId: 'BK-1009', skillTitle: 'Technical Interview Mock & DSA', timestamp: isoOffset(now, -2 * DAY) },
+            { id: 'TX-2013', memberId: 'm5', amount: 2, type: 'cancellation_refund', description: 'Full cancellation refund (>= 2h notice)', relatedBookingId: 'BK-1009', skillTitle: 'Technical Interview Mock & DSA', timestamp: isoOffset(now, -1 * DAY) },
+          ];
+
+          return {
+            members,
+            activeMemberId: 'm1',
+            offers,
+            bookings,
+            transactions,
+            nextBookingNumber: 1010,
+          };
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createSeedState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.offers)) {
+              return createSeedState();
+            }
+            return parsed;
+          } catch {
+            return createSeedState();
+          }
+        }
+
+        // --- App Runtime State ---
+        let state = loadState();
+        const ui = {
+          section: 'dashboard',
+          memberMenuOpen: false,
+          confirmReset: false,
+          editingRoll: false,
+          searchQuery: '',
+          category: 'All',
+          level: 'All',
+          sortBy: 'rating_desc',
+          bookingModalOfferId: null,
+          walletFilter: 'all',
+          sessionsFilter: 'all',
+          confirmCancelId: null,
+          pendingRatings: {},
+          mentorForm: {
+            title: '',
+            category: 'Engineering & Code',
+            level: 'Intermediate',
+            duration: 60,
+            creditCost: 3,
+            description: '',
+            slotInput: defaultFutureSlot(24),
+            queuedSlots: [],
+            error: null,
+          },
+          addingSlotOfferId: null,
+          extraSlotInput: defaultFutureSlot(36),
+          toasts: [],
+        };
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // ignore
+          }
+        }
+
+        function notify(type, title, message) {
+          const id = 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          ui.toasts = ui.toasts.slice(-3).concat([{ id, type, title, message }]);
+          renderToasts();
+          setTimeout(() => {
+            ui.toasts = ui.toasts.filter((t) => t.id !== id);
+            renderToasts();
+          }, 4200);
+        }
+
+        function getCurrentMember() {
+          return state.members.find((m) => m.id === state.activeMemberId) || state.members[0];
+        }
+
+        // --- Actions ---
+        function switchMember(memberId) {
+          const target = state.members.find((m) => m.id === memberId);
+          if (!target) return;
+          state.activeMemberId = memberId;
+          ui.memberMenuOpen = false;
+          ui.editingRoll = false;
+          ui.confirmCancelId = null;
+          ui.bookingModalOfferId = null;
+          saveState();
+          notify('info', 'Member Switched', 'Active student profile: ' + target.name);
+          render();
+        }
+
+        function updateRollNumber(newVal) {
+          const trimmed = String(newVal || '').trim();
+          if (trimmed.length < 3 || trimmed.length > 28) {
+            notify('error', 'Invalid Roll Number', 'Roll number must be between 3 and 28 characters.');
+            return;
+          }
+          const member = getCurrentMember();
+          state.members = state.members.map((m) =>
+            m.id === member.id ? { ...m, rollNumber: trimmed, isRollPlaceholder: false } : m
+          );
+          state.bookings = state.bookings.map((b) =>
+            b.learnerId === member.id ? { ...b, learnerRollNumber: trimmed } : b
+          );
+          ui.editingRoll = false;
+          saveState();
+          notify('success', 'Roll Number Saved', 'Updated to ' + trimmed);
+          render();
+        }
+
+        function bookSlot(offerId, slotId) {
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const offer = state.offers.find((o) => o.id === offerId);
+          if (!offer) return notify('error', 'Booking Failed', 'Offer not found.');
+          if (offer.mentorId === member.id) {
+            return notify('error', 'Self-Booking Blocked', 'You cannot book your own skill offer.');
+          }
+          const slot = offer.slots.find((s) => s.id === slotId);
+          if (!slot || slot.isBooked) {
+            return notify('error', 'Slot Unavailable', 'This slot has already been booked.');
+          }
+          const slotMs = new Date(slot.startTime).getTime();
+          if (slotMs <= Date.now()) {
+            return notify('error', 'Past Slot Blocked', 'Cannot book a slot in the past.');
+          }
+          const activeLearner = state.bookings.filter(
+            (b) => b.learnerId === member.id && b.status === 'booked'
+          );
+          if (activeLearner.length >= MAX_ACTIVE_BOOKINGS) {
+            return notify(
+              'error',
+              'Booking Limit Reached',
+              'Maximum ' + MAX_ACTIVE_BOOKINGS + ' active bookings allowed per learner.'
+            );
+          }
+          if (balance < offer.creditCost) {
+            return notify(
+              'error',
+              'Insufficient Credits',
+              'You have ' + balance + ' credits, but need ' + offer.creditCost + '.'
+            );
+          }
+          const scheduled = state.bookings.filter(
+            (b) => b.status === 'booked' && (b.learnerId === member.id || b.mentorId === member.id)
+          );
+          const overlap = scheduled.find((ex) =>
+            hasTimeOverlap(slotMs, offer.duration, new Date(ex.startTime).getTime(), ex.duration)
+          );
+          if (overlap) {
+            return notify('error', 'Overlapping Session', 'Conflicts with ' + overlap.skillTitle + ' (' + overlap.id + ').');
+          }
+
+          const mentor = state.members.find((m) => m.id === offer.mentorId);
+          const bookingId = 'BK-' + state.nextBookingNumber;
+          state.nextBookingNumber += 1;
+          const nowIso = new Date().toISOString();
+
+          state.offers = state.offers.map((o) =>
+            o.id === offerId
+              ? {
+                  ...o,
+                  slots: o.slots.map((s) =>
+                    s.id === slotId ? { ...s, isBooked: true, bookedByBookingId: bookingId } : s
+                  ),
+                }
+              : o
+          );
+
+          state.bookings.unshift({
+            id: bookingId,
+            offerId: offer.id,
+            slotId: slot.id,
+            skillTitle: offer.title,
+            category: offer.category,
+            mentorId: offer.mentorId,
+            mentorName: mentor ? mentor.name : 'Campus Mentor',
+            learnerId: member.id,
+            learnerName: member.name,
+            learnerRollNumber: member.rollNumber,
+            startTime: slot.startTime,
+            duration: offer.duration,
+            creditsSpent: offer.creditCost,
+            status: 'booked',
+            createdAt: nowIso,
+          });
+
+          state.transactions.unshift({
+            id: 'TX-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
+            memberId: member.id,
+            amount: -offer.creditCost,
+            type: 'booking_debit',
+            description: 'Booked session with ' + (mentor ? mentor.name : 'Mentor'),
+            relatedBookingId: bookingId,
+            skillTitle: offer.title,
+            timestamp: nowIso,
+          });
+
+          ui.bookingModalOfferId = null;
+          saveState();
+          notify('success', 'Session Booked (' + bookingId + ')', offer.creditCost + ' credits deducted for ' + offer.title + '.');
+          render();
+        }
+
+        function cancelBooking(bookingId) {
+          const member = getCurrentMember();
+          const booking = state.bookings.find((b) => b.id === bookingId);
+          if (!booking || booking.learnerId !== member.id) return;
+          if (booking.status === 'completed') {
+            return notify('error', 'Cancellation Blocked', 'Completed sessions cannot be cancelled.');
+          }
+          if (booking.status !== 'booked') return;
+
+          const msUntil = new Date(booking.startTime).getTime() - Date.now();
+          const isFull = msUntil >= TWO_HOURS_MS;
+          const refund = isFull ? booking.creditsSpent : Math.floor(booking.creditsSpent / 2);
+          const nowIso = new Date().toISOString();
+
+          state.bookings = state.bookings.map((b) =>
+            b.id === bookingId
+              ? { ...b, status: 'cancelled', cancelledAt: nowIso, refundCredits: refund }
+              : b
+          );
+
+          state.offers = state.offers.map((o) =>
+            o.id === booking.offerId
+              ? {
+                  ...o,
+                  slots: o.slots.map((s) =>
+                    s.id === booking.slotId ? { ...s, isBooked: false, bookedByBookingId: undefined } : s
+                  ),
+                }
+              : o
+          );
+
+          state.transactions.unshift({
+            id: 'TX-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
+            memberId: member.id,
+            amount: refund,
+            type: 'cancellation_refund',
+            description: isFull
+              ? 'Full cancellation refund (>= 2h notice)'
+              : 'Half cancellation refund (< 2h notice, rounded down)',
+            relatedBookingId: booking.id,
+            skillTitle: booking.skillTitle,
+            timestamp: nowIso,
+          });
+
+          ui.confirmCancelId = null;
+          saveState();
+          notify('success', 'Booking ' + booking.id + ' Cancelled', 'Slot released. +' + refund + ' credits refunded.');
+          render();
+        }
+
+        function completeBooking(bookingId) {
+          const member = getCurrentMember();
+          const booking = state.bookings.find((b) => b.id === bookingId);
+          if (!booking || booking.mentorId !== member.id || booking.status !== 'booked') return;
+          if (Date.now() < new Date(booking.startTime).getTime()) {
+            return notify('error', 'Session Not Started', 'Can only mark completed after the scheduled start time.');
+          }
+
+          const nowIso = new Date().toISOString();
+          state.bookings = state.bookings.map((b) =>
+            b.id === bookingId ? { ...b, status: 'completed', completedAt: nowIso } : b
+          );
+
+          state.transactions.unshift({
+            id: 'TX-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10),
+            memberId: booking.mentorId,
+            amount: booking.creditsSpent,
+            type: 'mentor_credit',
+            description: 'Completed mentoring for ' + booking.learnerName,
+            relatedBookingId: booking.id,
+            skillTitle: booking.skillTitle,
+            timestamp: nowIso,
+          });
+
+          saveState();
+          notify('success', 'Session ' + booking.id + ' Completed', '+' + booking.creditsSpent + ' credits added to your wallet.');
+          render();
+        }
+
+        function rateBooking(bookingId, rating) {
+          const member = getCurrentMember();
+          const booking = state.bookings.find((b) => b.id === bookingId);
+          if (!booking || booking.learnerId !== member.id || booking.status !== 'completed') return;
+          if (typeof booking.rating === 'number') {
+            return notify('error', 'Already Rated', 'Completed sessions can only be rated once.');
+          }
+          if (rating < 1 || rating > 5) return;
+
+          state.bookings = state.bookings.map((b) => (b.id === bookingId ? { ...b, rating } : b));
+          state.offers = state.offers.map((o) =>
+            o.id === booking.offerId
+              ? { ...o, ratingSum: o.ratingSum + rating, ratingCount: o.ratingCount + 1 }
+              : o
+          );
+
+          delete ui.pendingRatings[bookingId];
+          saveState();
+          notify('success', 'Rating Submitted', 'Rated "' + booking.skillTitle + '" ' + rating + '/5 stars.');
+          render();
+        }
+
+        function publishOffer() {
+          const f = ui.mentorForm;
+          const title = f.title.trim();
+          const desc = f.description.trim();
+          const dur = Number(f.duration);
+          const cost = Number(f.creditCost);
+
+          if (title.length < 4) {
+            f.error = 'Skill title must be at least 4 characters.';
+            notify('error', 'Invalid Offer', f.error);
+            return render();
+          }
+          if (desc.length < 12) {
+            f.error = 'Please enter a session overview of at least 12 characters.';
+            notify('error', 'Invalid Offer', f.error);
+            return render();
+          }
+          if (dur !== 30 && dur !== 60) {
+            f.error = 'Duration must be 30 or 60 minutes.';
+            return render();
+          }
+          if (cost < 1 || cost > 5) {
+            f.error = 'Credit cost must be between 1 and 5.';
+            return render();
+          }
+          if (f.queuedSlots.length === 0) {
+            f.error = 'Add at least one future available slot before publishing.';
+            notify('error', 'Slots Required', f.error);
+            return render();
+          }
+
+          const now = Date.now();
+          const times = f.queuedSlots.map((iso) => new Date(iso).getTime()).sort((a, b) => a - b);
+          if (times.some((ms) => isNaN(ms) || ms <= now)) {
+            f.error = 'All slots must be in the future.';
+            notify('error', 'Invalid Slot Time', f.error);
+            return render();
+          }
+          for (let i = 0; i < times.length; i++) {
+            for (let j = i + 1; j < times.length; j++) {
+              if (hasTimeOverlap(times[i], dur, times[j], dur)) {
+                f.error = 'Two of your queued slots overlap with each other.';
+                notify('error', 'Overlapping Slots', f.error);
+                return render();
+              }
+            }
+          }
+
+          const member = getCurrentMember();
+          state.offers.unshift({
+            id: 'off-' + Date.now().toString().slice(-6),
+            title,
+            description: desc,
+            mentorId: member.id,
+            category: f.category,
+            level: f.level,
+            duration: dur,
+            creditCost: cost,
+            ratingSum: 0,
+            ratingCount: 0,
+            createdAt: new Date().toISOString(),
+            slots: times.map((ms, idx) => ({
+              id: 'slot-' + Date.now().toString().slice(-5) + '-' + idx,
+              startTime: new Date(ms).toISOString(),
+              isBooked: false,
+            })),
+          });
+
+          ui.mentorForm = {
+            title: '',
+            category: 'Engineering & Code',
+            level: 'Intermediate',
+            duration: 60,
+            creditCost: 3,
+            description: '',
+            slotInput: defaultFutureSlot(24),
+            queuedSlots: [],
+            error: null,
+          };
+          saveState();
+          notify('success', 'Skill Offer Published', '"' + title + '" is now live in the Marketplace.');
+          render();
+        }
+
+        function addSlotToExistingOffer(offerId) {
+          const member = getCurrentMember();
+          const offer = state.offers.find((o) => o.id === offerId && o.mentorId === member.id);
+          if (!offer) return;
+          const ms = new Date(ui.extraSlotInput).getTime();
+          if (isNaN(ms) || ms <= Date.now()) {
+            return notify('error', 'Invalid Slot Time', 'Slot must be in the future.');
+          }
+          const conflict = offer.slots.some((s) =>
+            hasTimeOverlap(ms, offer.duration, new Date(s.startTime).getTime(), offer.duration)
+          );
+          if (conflict) {
+            return notify('error', 'Overlapping Slot', 'This slot overlaps an existing slot on this offer.');
+          }
+          state.offers = state.offers.map((o) =>
+            o.id === offerId
+              ? {
+                  ...o,
+                  slots: o.slots
+                    .concat([{ id: 'slot-' + Date.now().toString().slice(-6), startTime: new Date(ms).toISOString(), isBooked: false }])
+                    .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()),
+                }
+              : o
+          );
+          ui.addingSlotOfferId = null;
+          saveState();
+          notify('success', 'Slot Added', 'Added new open slot to "' + offer.title + '".');
+          render();
+        }
+
+        function exportCsv() {
+          const member = getCurrentMember();
+          const rows = state.transactions
+            .filter((t) => t.memberId === member.id)
+            .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+          const escCsv = (val) => {
+            const s = String(val);
+            return s.includes(',') || s.includes('"') || s.includes('\n')
+              ? '"' + s.replace(/"/g, '""') + '"'
+              : s;
+          };
+
+          const lines = [
+            ['Transaction ID', 'Date', 'Member', 'Roll Number', 'Type', 'Skill Title', 'Related Booking ID', 'Description', 'Amount (Credits)']
+              .map(escCsv)
+              .join(','),
+            ...rows.map((r) =>
+              [
+                r.id,
+                new Date(r.timestamp).toISOString(),
+                member.name,
+                member.rollNumber,
+                r.type,
+                r.skillTitle,
+                r.relatedBookingId,
+                r.description,
+                r.amount > 0 ? '+' + r.amount : String(r.amount),
+              ]
+                .map(escCsv)
+                .join(',')
+            ),
+          ];
+
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'skillswap-ledger-' + member.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          notify('success', 'Ledger Exported', 'Downloaded CSV ledger for ' + member.name + '.');
+        }
+
+        function resetDemoData() {
+          state = createSeedState();
+          ui.confirmReset = false;
+          ui.memberMenuOpen = false;
+          ui.editingRoll = false;
+          ui.bookingModalOfferId = null;
+          ui.confirmCancelId = null;
+          saveState();
+          notify('info', 'Demo Data Reset', 'Restored default members, 14 offers, bookings, and 10-credit ledgers.');
+          render();
+        }
+
+        // --- View Renderers ---
+        function renderDashboard() {
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const mTx = state.transactions.filter((t) => t.memberId === member.id);
+          const earned = mTx.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+          const spent = mTx.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+
+          const activeSessions = state.bookings
+            .filter((b) => b.status === 'booked' && (b.learnerId === member.id || b.mentorId === member.id))
+            .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+
+          const taught = state.bookings.filter((b) => b.status === 'completed' && b.mentorId === member.id).length;
+          const learned = state.bookings.filter((b) => b.status === 'completed' && b.learnerId === member.id).length;
+          const publishedCount = state.offers.filter((o) => o.mentorId === member.id).length;
+
+          const now = Date.now();
+          const openSlotsTotal = state.offers.reduce(
+            (acc, o) => acc + o.slots.filter((s) => !s.isBooked && new Date(s.startTime).getTime() > now).length,
+            0
+          );
+          const completedTotal = state.bookings.filter((b) => b.status === 'completed').length;
+          const ratedOffers = state.offers.filter((o) => o.ratingCount > 0);
+          const avgRating = ratedOffers.length
+            ? (ratedOffers.reduce((s, o) => s + getOfferAvgRating(o), 0) / ratedOffers.length).toFixed(1)
+            : '5.0';
+
+          const recentActivity = state.bookings
+            .slice()
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 5);
+
+          const hour = new Date().getHours();
+          const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+          const firstName = member.name.split(' ')[0];
+
+          return `
+            <div class="stack-lg view-enter">
+              <section class="hero-grid">
+                <div class="surface-3d bg-arch-grid" style="padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                      <div style="font-size:12px; font-weight:500; color:var(--text-muted);">
+                        <span>${esc(member.department)}</span>
+                        <span style="margin:0 6px;">·</span>
+                        <span>${esc(member.year)}</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <label for="dash-member-select" style="font-size:12px; color:var(--text-muted);">Active Student:</label>
+                        <select id="dash-member-select" data-action="switch-member-select" class="input-field" style="width:auto; padding:5px 10px; font-size:12px; font-weight:600; background:#fff;">
+                          ${state.members
+                            .map((m) => `<option value="${esc(m.id)}" ${m.id === member.id ? 'selected' : ''}>${esc(m.name)}</option>`)
+                            .join('')}
+                        </select>
+                      </div>
+                    </div>
+
+                    <h2 class="font-display" style="margin-top:16px; font-size:clamp(24px, 3vw, 34px); font-weight:700; line-height:1.18; letter-spacing:-0.02em; text-wrap:balance;">
+                      ${greeting}, ${esc(firstName)}. Ready to exchange skills?
+                    </h2>
+                    <p style="margin-top:10px; font-size:15px; color:var(--text-secondary); line-height:1.6; max-width:56ch;">
+                      ${esc(member.bio)}
+                    </p>
+
+                    <div class="roll-box">
+                      <div style="min-width:0; flex:1;">
+                        <div style="font-size:12px; color:var(--text-muted); font-weight:500;">
+                          <span>Student Roll Number</span>
+                          ${member.isRollPlaceholder ? '<span style="margin:0 6px;">·</span><span style="color:#b45309; font-weight:700;">Placeholder — Replace with your Roll No.</span>' : ''}
+                        </div>
+                        ${
+                          !ui.editingRoll
+                            ? `<div class="font-mono tabular-nums" style="margin-top:4px; font-size:17px; font-weight:600; color:${member.isRollPlaceholder ? '#947200' : 'var(--text-primary)'};">${esc(member.rollNumber)}</div>`
+                            : `<form id="roll-form" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                <input id="roll-input" type="text" class="input-field font-mono" style="width:210px; background:#fff;" value="${esc(member.isRollPlaceholder ? '' : member.rollNumber)}" placeholder="e.g. 2026-CS-0412" />
+                                <button type="submit" class="btn btn-primary" style="padding:7px 14px; font-size:12px;">Save</button>
+                                <button type="button" data-action="cancel-roll-edit" class="btn btn-secondary" style="padding:7px 12px; font-size:12px;">Cancel</button>
+                              </form>`
+                        }
+                      </div>
+                      ${
+                        !ui.editingRoll
+                          ? `<button type="button" data-action="start-roll-edit" class="btn btn-secondary" style="padding:7px 12px; font-size:12px;">
+                              ${ICONS.edit}
+                              <span>${member.isRollPlaceholder ? 'Replace Placeholder' : 'Edit Roll No.'}</span>
+                            </button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+
+                  <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; gap:10px;">
+                    <button type="button" data-nav="marketplace" class="btn btn-primary" style="padding:10px 18px;">
+                      ${ICONS.marketplace}
+                      <span>Explore Skills</span>
+                      ${ICONS.arrowRight}
+                    </button>
+                    <button type="button" data-nav="mentor" class="btn btn-secondary" style="padding:10px 18px;">
+                      ${ICONS.plus}
+                      <span>Share Your Skill</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:18px;">
+                  <div class="perspective-stage">
+                    <div id="credit-pass-3d" class="credit-pass-3d">
+                      <div class="credit-pass-glare"></div>
+                      <div style="position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
+                        <div>
+                          <div style="font-size:12px; color:#f2cc0c; font-weight:600;">Campus Credit Pass</div>
+                          <div style="margin-top:12px; display:flex; align-items:baseline; gap:8px;">
+                            <span class="font-display tabular-nums" style="font-size:38px; font-weight:800; line-height:1;">${balance}</span>
+                            <span style="font-size:13px; color:#f2cc0c; font-weight:600;">${balance === 1 ? 'Credit' : 'Credits'}</span>
+                          </div>
+                          <div class="tabular-nums" style="margin-top:5px; font-size:11px; color:rgba(255,255,255,0.72);">
+                            10 start + (${earned - spent >= 0 ? '+' : ''}${earned - spent} net ledger)
+                          </div>
+                        </div>
+                        <div class="credit-coin-emblem">
+                          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+                            <path d="M18 4L30 11V25L18 32L6 25V11L18 4Z" stroke="#f2cc0c" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M18 4V18M18 18L30 11M18 18L6 11M18 18V32" stroke="#f2cc0c" stroke-width="1.5" stroke-opacity="0.7"/>
+                          </svg>
+                        </div>
+                      </div>
+                      <div style="position:relative; margin-top:22px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:flex-end; gap:12px;">
+                        <div style="min-width:0;">
+                          <div style="font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(member.name)}</div>
+                          <div class="font-mono tabular-nums" style="font-size:11px; color:#f2cc0c; margin-top:2px;">${esc(member.rollNumber)}</div>
+                        </div>
+                        <button type="button" data-nav="wallet" class="btn" style="background:rgba(242,204,12,0.16); border:1px solid rgba(242,204,12,0.45); color:#f2cc0c; padding:6px 12px; font-size:12px;">
+                          Open Wallet
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="hero-media-box">
+                    <img src="${HERO_3D_IMAGE}" alt="3D architectural learning blocks and glass credit token" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+                    <div class="hero-media-scrim">
+                      <span style="font-weight:600;">Peer-to-Peer Credit Economy</span>
+                      <span class="font-mono tabular-nums" style="color:#f2cc0c;">10 Credit Start Grant</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="kpi-grid">
+                <div class="tilt-card" data-tilt style="padding:20px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:500;">
+                    <span>Available Balance</span>
+                    <span style="color:var(--accent-blue);">${ICONS.wallet}</span>
+                  </div>
+                  <div class="font-display tabular-nums" style="margin-top:10px; font-size:28px; font-weight:700;">${balance} <span style="font-size:13px; font-weight:500; color:var(--text-muted);">credits</span></div>
+                  <div class="tabular-nums" style="margin-top:6px; font-size:12px; color:var(--text-muted);">+${earned} earned · -${spent} spent</div>
+                </div>
+
+                <div class="tilt-card" data-tilt style="padding:20px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:500;">
+                    <span>Active Sessions</span>
+                    <span style="color:var(--accent-blue);">${ICONS.clock}</span>
+                  </div>
+                  <div class="font-display tabular-nums" style="margin-top:10px; font-size:28px; font-weight:700;">${activeSessions.length} <span style="font-size:13px; font-weight:500; color:var(--text-muted);">booked</span></div>
+                  <div style="margin-top:6px; font-size:12px; color:var(--text-muted);">Learning & mentoring</div>
+                </div>
+
+                <div class="tilt-card" data-tilt style="padding:20px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:500;">
+                    <span>Skills Taught</span>
+                    <span style="color:var(--accent-green);">${ICONS.mentor}</span>
+                  </div>
+                  <div class="font-display tabular-nums" style="margin-top:10px; font-size:28px; font-weight:700;">${taught} <span style="font-size:13px; font-weight:500; color:var(--text-muted);">completed</span></div>
+                  <div class="tabular-nums" style="margin-top:6px; font-size:12px; color:var(--text-muted);">${publishedCount} published offers</div>
+                </div>
+
+                <div class="tilt-card" data-tilt style="padding:20px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); font-weight:500;">
+                    <span>Skills Learned</span>
+                    <span style="color:var(--accent-green);">${ICONS.check}</span>
+                  </div>
+                  <div class="font-display tabular-nums" style="margin-top:10px; font-size:28px; font-weight:700;">${learned} <span style="font-size:13px; font-weight:500; color:var(--text-muted);">completed</span></div>
+                  <div style="margin-top:6px; font-size:12px; color:var(--text-muted);">Verified peer sessions</div>
+                </div>
+              </section>
+
+              <section class="split-grid">
+                <div class="surface-3d" style="padding:24px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                    <div>
+                      <h3 style="font-size:17px; font-weight:700;">Upcoming Sessions</h3>
+                      <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Your scheduled learning and mentoring commitments</p>
+                    </div>
+                    <button type="button" data-nav="sessions" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;">Manage All</button>
+                  </div>
+                  ${
+                    activeSessions.length === 0
+                      ? `<div style="padding:36px 16px; text-align:center;">
+                          <p style="font-size:14px; font-weight:600;">No upcoming sessions scheduled</p>
+                          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Explore the marketplace to book a peer mentor.</p>
+                          <button type="button" data-nav="marketplace" class="btn btn-primary" style="margin-top:14px;">Explore Marketplace</button>
+                        </div>`
+                      : `<div style="margin-top:6px;">
+                          ${activeSessions
+                            .map((s) => {
+                              const isMentor = s.mentorId === member.id;
+                              const peer = isMentor ? s.learnerName : s.mentorName;
+                              const started = Date.now() >= new Date(s.startTime).getTime();
+                              return `
+                                <div style="padding:14px 0; border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                                  <div>
+                                    <div style="font-size:12px; color:var(--text-muted);">
+                                      <span class="font-mono" style="font-weight:600; color:var(--text-primary);">${esc(s.id)}</span>
+                                      <span style="margin:0 5px;">·</span>
+                                      <span style="font-weight:700; color:${isMentor ? 'var(--accent-green)' : 'var(--accent-blue)'};">${isMentor ? 'Mentoring' : 'Learning'}</span>
+                                      <span style="margin:0 5px;">·</span>
+                                      <span>${s.duration} min</span>
+                                    </div>
+                                    <div style="font-size:14px; font-weight:700; margin-top:3px;">${esc(s.skillTitle)}</div>
+                                    <div class="tabular-nums" style="font-size:12px; color:var(--text-muted); margin-top:2px;">With ${esc(peer)} · ${formatSessionDateTime(s.startTime)}</div>
+                                  </div>
+                                  <div style="display:flex; align-items:center; gap:10px;">
+                                    <span class="font-mono tabular-nums" style="font-size:12px; font-weight:600; color:${started ? '#b45309' : 'var(--text-muted)'};">
+                                      ${started ? 'Ready / Started' : formatRelativeTime(s.startTime)}
+                                    </span>
+                                    <button type="button" data-nav="${isMentor ? 'mentor' : 'sessions'}" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;">
+                                      ${isMentor ? 'Mentor Desk' : 'View'}
+                                    </button>
+                                  </div>
+                                </div>
+                              `;
+                            })
+                            .join('')}
+                        </div>`
+                  }
+                </div>
+
+                <div class="stack-md">
+                  <div class="surface-3d" style="padding:22px;">
+                    <h3 style="font-size:17px; font-weight:700; padding-bottom:12px; border-bottom:1px solid var(--border-subtle);">Campus Platform Pulse</h3>
+                    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:14px;">
+                      <div style="padding:12px; border-radius:12px; background:#f8fafc; border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px; color:var(--text-muted);">Skill Offers</div>
+                        <div class="font-display tabular-nums" style="font-size:22px; font-weight:700; margin-top:4px;">${state.offers.length}</div>
+                      </div>
+                      <div style="padding:12px; border-radius:12px; background:#f8fafc; border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px; color:var(--text-muted);">Open Slots</div>
+                        <div class="font-display tabular-nums" style="font-size:22px; font-weight:700; margin-top:4px; color:var(--accent-blue);">${openSlotsTotal}</div>
+                      </div>
+                      <div style="padding:12px; border-radius:12px; background:#f8fafc; border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px; color:var(--text-muted);">Exchanges Done</div>
+                        <div class="font-display tabular-nums" style="font-size:22px; font-weight:700; margin-top:4px; color:var(--accent-green);">${completedTotal}</div>
+                      </div>
+                      <div style="padding:12px; border-radius:12px; background:#f8fafc; border:1px solid var(--border-subtle);">
+                        <div style="font-size:11px; color:var(--text-muted);">Avg. Peer Rating</div>
+                        <div class="font-display tabular-nums" style="font-size:22px; font-weight:700; margin-top:4px; display:flex; align-items:center; gap:5px;">
+                          <span>${avgRating}</span>
+                          ${ICONS.starFilled}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="surface-3d" style="padding:22px;">
+                    <h3 style="font-size:16px; font-weight:700; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">Recent Community Activity</h3>
+                    <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
+                      ${recentActivity
+                        .map((a) => {
+                          const verb = a.status === 'completed' ? 'completed' : a.status === 'cancelled' ? 'cancelled' : 'booked';
+                          return `
+                            <div style="display:flex; justify-content:space-between; gap:10px; font-size:12px;">
+                              <div>
+                                <strong>${esc(a.learnerName)}</strong>
+                                <span style="color:var(--text-muted);"> ${verb} </span>
+                                <span style="font-weight:600;">${esc(a.skillTitle)}</span>
+                                <span style="color:var(--text-muted);"> with ${esc(a.mentorName)}</span>
+                                <div class="font-mono tabular-nums" style="font-size:11px; color:var(--text-muted); margin-top:2px;">${esc(a.id)} · ${formatRelativeTime(a.createdAt)}</div>
+                              </div>
+                              <span class="font-mono tabular-nums" style="font-weight:600; color:var(--text-secondary); white-space:nowrap;">${a.creditsSpent} cr</span>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          `;
+        }
+
+        function renderMarketplace() {
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const activeLearnerCount = state.bookings.filter(
+            (b) => b.learnerId === member.id && b.status === 'booked'
+          ).length;
+          const now = Date.now();
+          const q = ui.searchQuery.trim().toLowerCase();
+
+          let list = state.offers.map((offer) => {
+            const mentor = state.members.find((m) => m.id === offer.mentorId);
+            const futureOpen = offer.slots
+              .filter((s) => !s.isBooked && new Date(s.startTime).getTime() > now)
+              .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+            return {
+              offer,
+              mentor,
+              futureOpen,
+              avg: getOfferAvgRating(offer),
+              isOwn: offer.mentorId === member.id,
+              isFull: futureOpen.length === 0,
+            };
+          });
+
+          list = list.filter(({ offer, mentor }) => {
+            if (ui.category !== 'All' && offer.category !== ui.category) return false;
+            if (ui.level !== 'All' && offer.level !== ui.level) return false;
+            if (q) {
+              const hit =
+                offer.title.toLowerCase().includes(q) ||
+                (mentor && mentor.name.toLowerCase().includes(q)) ||
+                offer.category.toLowerCase().includes(q);
+              if (!hit) return false;
+            }
+            return true;
+          });
+
+          list.sort((a, b) => {
+            if (ui.sortBy === 'credits_asc') return a.offer.creditCost - b.offer.creditCost;
+            if (ui.sortBy === 'credits_desc') return b.offer.creditCost - a.offer.creditCost;
+            if (ui.sortBy === 'slots_desc') return b.futureOpen.length - a.futureOpen.length;
+            if (b.avg !== a.avg) return b.avg - a.avg;
+            return b.offer.ratingCount - a.offer.ratingCount;
+          });
+
+          return `
+            <div class="stack-md view-enter">
+              <section class="surface-3d" style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
+                  <div style="position:relative;">
+                    <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none;">${ICONS.search}</span>
+                    <input id="market-search" type="search" class="input-field" style="padding-left:36px;" value="${esc(ui.searchQuery)}" placeholder="Search by skill title or mentor name..." />
+                  </div>
+                  <select id="market-level" class="input-field" style="font-weight:600;">
+                    ${['All'].concat(LEVELS).map((l) => `<option value="${l}" ${ui.level === l ? 'selected' : ''}>${l === 'All' ? 'All Skill Levels' : l}</option>`).join('')}
+                  </select>
+                  <select id="market-sort" class="input-field" style="font-weight:600;">
+                    <option value="rating_desc" ${ui.sortBy === 'rating_desc' ? 'selected' : ''}>Sort: Highest Rated</option>
+                    <option value="credits_asc" ${ui.sortBy === 'credits_asc' ? 'selected' : ''}>Sort: Credits (Low to High)</option>
+                    <option value="credits_desc" ${ui.sortBy === 'credits_desc' ? 'selected' : ''}>Sort: Credits (High to Low)</option>
+                    <option value="slots_desc" ${ui.sortBy === 'slots_desc' ? 'selected' : ''}>Sort: Most Open Slots</option>
+                  </select>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                  <div class="tab-pill-group">
+                    ${CATEGORIES.map(
+                      (c) => `<button type="button" data-market-cat="${esc(c)}" class="tab-btn ${ui.category === c ? 'active' : ''}">${esc(c)}</button>`
+                    ).join('')}
+                  </div>
+                  <div class="tabular-nums" style="font-size:12px; color:var(--text-muted);">
+                    Showing <strong style="color:var(--text-primary);">${list.length}</strong> of ${state.offers.length} offers · Active bookings: <strong style="color:${activeLearnerCount >= 3 ? '#b45309' : 'var(--text-primary)'};">${activeLearnerCount}/3</strong>
+                  </div>
+                </div>
+              </section>
+
+              ${
+                list.length === 0
+                  ? `<div class="surface-3d" style="padding:52px 20px; text-align:center;">
+                      <h3 style="font-size:18px; font-weight:700;">No matching skill offers found</h3>
+                      <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">Try clearing your search or changing filters.</p>
+                      <button type="button" data-action="reset-market-filters" class="btn btn-primary" style="margin-top:14px;">Reset Filters</button>
+                    </div>`
+                  : `<section class="market-grid">
+                      ${list
+                        .map(({ offer, mentor, futureOpen, avg, isOwn, isFull }) => {
+                          const nextSlot = futureOpen[0];
+                          return `
+                            <article class="tilt-card" data-tilt style="padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:16px;">
+                              <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--text-muted);">
+                                  <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    <span style="font-weight:600; color:var(--accent-blue);">${esc(offer.category)}</span>
+                                    <span style="margin:0 5px;">·</span>
+                                    <span>${esc(offer.level)}</span>
+                                  </div>
+                                  <div class="font-mono tabular-nums" style="display:flex; align-items:center; gap:4px; font-weight:600; color:var(--text-primary); flex-shrink:0;">
+                                    ${ICONS.starFilled}
+                                    <span>${avg > 0 ? avg.toFixed(1) : 'New'}</span>
+                                    ${offer.ratingCount > 0 ? `<span style="color:var(--text-muted); font-weight:400;">(${offer.ratingCount})</span>` : ''}
+                                  </div>
+                                </div>
+
+                                <h3 class="font-display" style="margin-top:10px; font-size:17px; font-weight:700; line-height:1.3;">${esc(offer.title)}</h3>
+                                <p style="margin-top:8px; font-size:13px; color:var(--text-secondary); line-height:1.5;">${esc(offer.description)}</p>
+                              </div>
+
+                              <div>
+                                <div style="padding-top:14px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                                  <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                                    <img src="${esc(mentor ? mentor.avatarUrl : '')}" alt="${esc(mentor ? mentor.name : 'Mentor')}" referrerpolicy="no-referrer" style="width:32px; height:32px; border-radius:999px; object-fit:cover; border:1px solid var(--border-subtle); flex-shrink:0;" onerror="this.style.display='none'" />
+                                    <div style="min-width:0;">
+                                      <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mentor ? mentor.name : '')}</div>
+                                      <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mentor ? mentor.department : '')}</div>
+                                    </div>
+                                  </div>
+                                  <div style="text-align:right; flex-shrink:0;">
+                                    <div class="font-mono tabular-nums" style="font-size:14px; font-weight:700;">${offer.creditCost} <span style="font-size:11px; font-weight:500; color:var(--text-muted);">${offer.creditCost === 1 ? 'cr' : 'crs'}</span></div>
+                                    <div class="tabular-nums" style="font-size:11px; color:var(--text-muted);">${offer.duration} min</div>
+                                  </div>
+                                </div>
+
+                                <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle);">
+                                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:10px;">
+                                    ${
+                                      isFull
+                                        ? '<span style="font-weight:700; color:var(--accent-red);">Fully Booked · 0 slots open</span>'
+                                        : `<span class="tabular-nums" style="font-weight:700; color:var(--accent-green);">${futureOpen.length} ${futureOpen.length === 1 ? 'slot available' : 'slots available'}</span>`
+                                    }
+                                    ${nextSlot && !isFull ? `<span class="font-mono tabular-nums" style="font-size:11px; color:var(--text-muted);">Next: ${formatRelativeTime(nextSlot.startTime)}</span>` : ''}
+                                  </div>
+
+                                  ${
+                                    isOwn
+                                      ? '<button type="button" disabled class="btn btn-secondary" style="width:100%; background:#f1f5f9;">Your Own Offer (Cannot Book)</button>'
+                                      : isFull
+                                        ? `<button type="button" data-open-offer="${esc(offer.id)}" class="btn btn-secondary" style="width:100%;">Fully Booked · View Schedule</button>`
+                                        : `<button type="button" data-open-offer="${esc(offer.id)}" class="btn ${balance < offer.creditCost ? 'btn-secondary' : 'btn-primary'}" style="width:100%;">
+                                            View Slots & Book · ${offer.creditCost} ${offer.creditCost === 1 ? 'Credit' : 'Credits'}
+                                          </button>`
+                                  }
+                                </div>
+                              </div>
+                            </article>
+                          `;
+                        })
+                        .join('')}
+                    </section>`
+              }
+            </div>
+          `;
+        }
+
+        function renderWallet() {
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const allTx = state.transactions
+            .filter((t) => t.memberId === member.id)
+            .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+          const earned = allTx.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
+          const spent = allTx.filter((t) => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
+          const net = earned - spent;
+
+          const filtered =
+            ui.walletFilter === 'in'
+              ? allTx.filter((t) => t.amount > 0)
+              : ui.walletFilter === 'out'
+                ? allTx.filter((t) => t.amount < 0)
+                : allTx;
+
+          return `
+            <div class="stack-md view-enter">
+              <section class="split-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items:stretch;">
+                <div class="perspective-stage">
+                  <div id="credit-pass-3d" class="credit-pass-3d" style="height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div class="credit-pass-glare"></div>
+                    <div style="position:relative; display:flex; justify-content:space-between; align-items:flex-start;">
+                      <div>
+                        <div style="font-size:12px; color:#f2cc0c; font-weight:600;">Campus Credit Pass</div>
+                        <div class="font-display tabular-nums" style="margin-top:12px; font-size:40px; font-weight:800;">${balance} <span style="font-size:14px; font-weight:500; color:#f2cc0c;">Credits</span></div>
+                        <div class="tabular-nums" style="margin-top:4px; font-size:11px; color:rgba(255,255,255,0.72);">10 start + (${net >= 0 ? '+' : ''}${net} net ledger)</div>
+                      </div>
+                      <div class="credit-coin-emblem">
+                        <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><path d="M18 4L30 11V25L18 32L6 25V11L18 4Z" stroke="#f2cc0c" stroke-width="2" stroke-linejoin="round"/><path d="M18 4V18M18 18L30 11M18 18L6 11M18 18V32" stroke="#f2cc0c" stroke-width="1.5" stroke-opacity="0.7"/></svg>
+                      </div>
+                    </div>
+                    <div style="position:relative; margin-top:24px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:flex-end;">
+                      <div>
+                        <div style="font-size:14px; font-weight:600;">${esc(member.name)}</div>
+                        <div class="font-mono tabular-nums" style="font-size:11px; color:#f2cc0c;">${esc(member.rollNumber)}</div>
+                      </div>
+                      <button type="button" data-action="export-csv" class="btn" style="background:rgba(242,204,12,0.16); border:1px solid rgba(242,204,12,0.45); color:#f2cc0c; padding:6px 12px; font-size:12px;">
+                        ${ICONS.download}
+                        <span>Export CSV</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;">
+                  <div class="tilt-card" data-tilt style="padding:20px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:500;">Current Balance</div>
+                    <div>
+                      <div class="font-display tabular-nums" style="font-size:32px; font-weight:700;">${balance}</div>
+                      <div class="font-mono tabular-nums" style="font-size:11px; color:var(--text-muted); margin-top:4px;">10 + (${net >= 0 ? '+' : ''}${net})</div>
+                    </div>
+                  </div>
+                  <div class="tilt-card" data-tilt style="padding:20px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:500;">Total Earned</div>
+                    <div>
+                      <div class="font-display tabular-nums" style="font-size:32px; font-weight:700; color:var(--accent-green);">+${earned}</div>
+                      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Payouts & refunds</div>
+                    </div>
+                  </div>
+                  <div class="tilt-card" data-tilt style="padding:20px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:500;">Total Spent</div>
+                    <div>
+                      <div class="font-display tabular-nums" style="font-size:32px; font-weight:700;">-${spent}</div>
+                      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Booked sessions</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="surface-3d" style="overflow:hidden;">
+                <div style="padding:20px 22px; border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                  <div>
+                    <h2 style="font-size:17px; font-weight:700;">Transaction Ledger</h2>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Balance is strictly calculated as 10 + sum of all transactions.</p>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                    <div class="tab-pill-group">
+                      <button type="button" data-wallet-filter="all" class="tab-btn ${ui.walletFilter === 'all' ? 'active' : ''}">All</button>
+                      <button type="button" data-wallet-filter="in" class="tab-btn ${ui.walletFilter === 'in' ? 'active' : ''}">Credits In</button>
+                      <button type="button" data-wallet-filter="out" class="tab-btn ${ui.walletFilter === 'out' ? 'active' : ''}">Credits Out</button>
+                    </div>
+                    <button type="button" data-action="export-csv" class="btn btn-primary" style="font-size:12px; padding:8px 14px;">
+                      ${ICONS.download}
+                      <span>Export Ledger CSV</span>
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  filtered.length === 0
+                    ? '<div style="padding:44px 20px; text-align:center; font-size:13px; color:var(--text-muted);">No ledger transactions match this filter.</div>'
+                    : `<div class="table-wrap">
+                        <table class="ledger-table">
+                          <thead>
+                            <tr>
+                              <th>Transaction Date</th>
+                              <th>Description</th>
+                              <th>Related Booking / Session</th>
+                              <th style="text-align:right;">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            ${filtered
+                              .map((tx) => {
+                                const pos = tx.amount > 0;
+                                return `
+                                  <tr>
+                                    <td style="white-space:nowrap;">
+                                      <div class="font-mono tabular-nums" style="font-size:12px; font-weight:600;">${formatSessionDateTime(tx.timestamp)}</div>
+                                      <div class="font-mono" style="font-size:11px; color:var(--text-muted);">${esc(tx.id)}</div>
+                                    </td>
+                                    <td style="font-weight:500;">${esc(tx.description)}</td>
+                                    <td>
+                                      <div style="font-weight:600;">${esc(tx.skillTitle)}</div>
+                                      <div class="font-mono" style="font-size:11px; color:var(--text-muted);">Session ${esc(tx.relatedBookingId)}</div>
+                                    </td>
+                                    <td class="font-mono tabular-nums" style="text-align:right; font-weight:700; color:${pos ? 'var(--accent-green)' : 'var(--text-primary)'};">
+                                      ${pos ? '+' + tx.amount : tx.amount} cr
+                                    </td>
+                                  </tr>
+                                `;
+                              })
+                              .join('')}
+                          </tbody>
+                        </table>
+                      </div>`
+                }
+              </section>
+            </div>
+          `;
+        }
+
+        function renderSessions() {
+          const member = getCurrentMember();
+          const mine = state.bookings
+            .filter((b) => b.learnerId === member.id)
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+          const counts = {
+            all: mine.length,
+            booked: mine.filter((b) => b.status === 'booked').length,
+            completed: mine.filter((b) => b.status === 'completed').length,
+            cancelled: mine.filter((b) => b.status === 'cancelled').length,
+          };
+
+          const filtered =
+            ui.sessionsFilter === 'all' ? mine : mine.filter((b) => b.status === ui.sessionsFilter);
+
+          return `
+            <div class="stack-md view-enter">
+              <section class="surface-3d" style="padding:16px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                <div class="tab-pill-group">
+                  <button type="button" data-sess-filter="all" class="tab-btn ${ui.sessionsFilter === 'all' ? 'active' : ''}">All (${counts.all})</button>
+                  <button type="button" data-sess-filter="booked" class="tab-btn ${ui.sessionsFilter === 'booked' ? 'active' : ''}">Booked (${counts.booked})</button>
+                  <button type="button" data-sess-filter="completed" class="tab-btn ${ui.sessionsFilter === 'completed' ? 'active' : ''}">Completed (${counts.completed})</button>
+                  <button type="button" data-sess-filter="cancelled" class="tab-btn ${ui.sessionsFilter === 'cancelled' ? 'active' : ''}">Cancelled (${counts.cancelled})</button>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted);">
+                  Policy: <strong style="color:var(--text-primary);">Full refund</strong> &ge;2h before start · <strong style="color:var(--text-primary);">Half refund (rounded down)</strong> &lt;2h
+                </div>
+              </section>
+
+              ${
+                filtered.length === 0
+                  ? `<div class="surface-3d" style="padding:52px 20px; text-align:center;">
+                      <h3 style="font-size:17px; font-weight:700;">No sessions in this view</h3>
+                      <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Explore the Skill Marketplace to book a session.</p>
+                      <button type="button" data-nav="marketplace" class="btn btn-primary" style="margin-top:14px;">Explore Marketplace</button>
+                    </div>`
+                  : `<div style="display:flex; flex-direction:column; gap:14px;">
+                      ${filtered
+                        .map((b) => {
+                          const isBooked = b.status === 'booked';
+                          const isCompleted = b.status === 'completed';
+                          const isCancelled = b.status === 'cancelled';
+                          const confirming = ui.confirmCancelId === b.id;
+
+                          const msUntil = new Date(b.startTime).getTime() - Date.now();
+                          const isFullRefund = msUntil >= TWO_HOURS_MS;
+                          const estRefund = isFullRefund ? b.creditsSpent : Math.floor(b.creditsSpent / 2);
+                          const selectedStar = ui.pendingRatings[b.id] || 0;
+
+                          return `
+                            <article class="surface-3d" style="padding:20px 22px;">
+                              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+                                <div style="min-width:0; flex:1;">
+                                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px;">
+                                    <span class="font-mono tabular-nums" style="font-weight:700;">${esc(b.id)}</span>
+                                    <span style="color:#cbd5e1;">·</span>
+                                    <span style="color:var(--text-muted);">${esc(b.category)}</span>
+                                    <span style="color:#cbd5e1;">·</span>
+                                    <span style="font-weight:700; color:${isCompleted ? 'var(--accent-green)' : isBooked ? 'var(--accent-blue)' : 'var(--text-muted)'};">
+                                      ${isBooked ? 'Booked' : isCompleted ? 'Completed' : 'Cancelled'}
+                                    </span>
+                                  </div>
+                                  <h3 class="font-display" style="margin-top:6px; font-size:17px; font-weight:700;">${esc(b.skillTitle)}</h3>
+                                  <div class="tabular-nums" style="margin-top:5px; font-size:12px; color:var(--text-secondary); display:flex; flex-wrap:wrap; gap:14px;">
+                                    <span>Mentor: <strong>${esc(b.mentorName)}</strong></span>
+                                    <span>Schedule: <strong>${formatSessionDateTime(b.startTime)}</strong> (${b.duration} min · ${formatRelativeTime(b.startTime)})</span>
+                                    <span class="font-mono">Credits Spent: <strong>${b.creditsSpent}</strong></span>
+                                  </div>
+                                </div>
+
+                                <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+                                  ${
+                                    isBooked && !confirming
+                                      ? `<button type="button" data-ask-cancel="${esc(b.id)}" class="btn btn-danger-outline" style="font-size:12px;">Cancel Booking</button>`
+                                      : ''
+                                  }
+                                  ${
+                                    isCompleted && typeof b.rating === 'number'
+                                      ? `<div style="display:flex; align-items:center; gap:6px; padding:7px 12px; border-radius:10px; background:var(--accent-green-soft); border:1px solid #bbf7d0;">
+                                          <span style="display:inline-flex; gap:2px;">${[1, 2, 3, 4, 5].map((s) => (s <= b.rating ? ICONS.starFilled : ICONS.starEmpty)).join('')}</span>
+                                          <span class="font-mono tabular-nums" style="font-size:12px; font-weight:700; color:#166534;">Rated ${b.rating}/5</span>
+                                        </div>`
+                                      : ''
+                                  }
+                                  ${
+                                    isCompleted && typeof b.rating !== 'number'
+                                      ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; background:#f8fafc; border:1px solid var(--border-strong);">
+                                          <span style="font-size:12px; color:var(--text-secondary); font-weight:600;">Rate:</span>
+                                          <div style="display:inline-flex; gap:3px;">
+                                            ${[1, 2, 3, 4, 5]
+                                              .map(
+                                                (star) => `<button type="button" data-pick-star="${esc(b.id)}:${star}" aria-label="Rate ${star} stars" style="background:none; border:none; cursor:pointer; padding:2px;">${star <= selectedStar ? ICONS.starFilled : ICONS.starEmpty}</button>`
+                                              )
+                                              .join('')}
+                                          </div>
+                                          ${selectedStar > 0 ? `<button type="button" data-submit-rating="${esc(b.id)}" class="btn btn-primary" style="padding:5px 10px; font-size:11px;">Submit ${selectedStar}/5</button>` : ''}
+                                        </div>`
+                                      : ''
+                                  }
+                                  ${
+                                    isCancelled
+                                      ? `<div class="tabular-nums" style="font-size:12px; color:var(--text-muted);">Refunded: <strong style="color:var(--accent-green);">+${b.refundCredits || 0} credits</strong></div>`
+                                      : ''
+                                  }
+                                </div>
+                              </div>
+
+                              ${
+                                isBooked && confirming
+                                  ? `<div class="alert-banner warn" style="margin-top:14px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                                      <div>
+                                        <strong>${isFullRefund ? 'Full refund eligible (&ge;2h notice): +' + estRefund + ' credits' : 'Late cancellation (&lt;2h notice): Half refund rounded down = +' + estRefund + ' credits'}</strong>
+                                        <div style="margin-top:2px;">The slot will be released immediately for other students.</div>
+                                      </div>
+                                      <div style="display:flex; gap:8px;">
+                                        <button type="button" data-confirm-cancel="${esc(b.id)}" class="btn btn-danger" style="padding:6px 12px; font-size:12px;">Confirm Cancel (+${estRefund} cr)</button>
+                                        <button type="button" data-abort-cancel class="btn btn-secondary" style="padding:6px 12px; font-size:12px;">Keep</button>
+                                      </div>
+                                    </div>`
+                                  : ''
+                              }
+                            </article>
+                          `;
+                        })
+                        .join('')}
+                    </div>`
+              }
+            </div>
+          `;
+        }
+
+        function renderMentorDesk() {
+          const member = getCurrentMember();
+          const f = ui.mentorForm;
+          const myOffers = state.offers.filter((o) => o.mentorId === member.id);
+          const incoming = state.bookings
+            .filter((b) => b.mentorId === member.id)
+            .slice()
+            .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+
+          return `
+            <div class="mentor-grid view-enter">
+              <div class="surface-3d" style="padding:24px;">
+                <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                  <h2 style="font-size:17px; font-weight:700;">Publish a Skill Offer</h2>
+                  <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Share your expertise and earn credits from peer learners.</p>
+                </div>
+
+                <form id="mentor-offer-form" style="margin-top:16px; display:flex; flex-direction:column; gap:14px;">
+                  ${f.error ? `<div class="alert-banner error">${ICONS.alert}<span>${esc(f.error)}</span></div>` : ''}
+
+                  <div>
+                    <label for="offer-title" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Skill Title</label>
+                    <input id="offer-title" type="text" class="input-field" value="${esc(f.title)}" placeholder="e.g. Docker & CI/CD Workflows" />
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                      <label for="offer-cat" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Category</label>
+                      <select id="offer-cat" class="input-field">
+                        ${OFFER_CATEGORIES.map((c) => `<option value="${esc(c)}" ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label for="offer-lvl" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Level</label>
+                      <select id="offer-lvl" class="input-field">
+                        ${LEVELS.map((l) => `<option value="${l}" ${f.level === l ? 'selected' : ''}>${l}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                      <span style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Duration</span>
+                      <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:10px; background:#f1f5f9;">
+                        <button type="button" data-dur="30" class="tab-btn ${f.duration === 30 ? 'active' : ''}" style="${f.duration === 30 ? 'background:#fff; color:var(--text-primary); box-shadow:0 1px 2px rgba(0,0,0,0.08);' : ''}">30 min</button>
+                        <button type="button" data-dur="60" class="tab-btn ${f.duration === 60 ? 'active' : ''}" style="${f.duration === 60 ? 'background:#fff; color:var(--text-primary); box-shadow:0 1px 2px rgba(0,0,0,0.08);' : ''}">60 min</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label for="offer-cost" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Credit Cost (1–5)</label>
+                      <select id="offer-cost" class="input-field font-mono" style="font-weight:600;">
+                        ${[1, 2, 3, 4, 5].map((c) => `<option value="${c}" ${Number(f.creditCost) === c ? 'selected' : ''}>${c} ${c === 1 ? 'Credit' : 'Credits'}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="offer-desc" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Session Overview</label>
+                    <textarea id="offer-desc" rows="3" class="input-field" placeholder="Describe what learners will practice in this session...">${esc(f.description)}</textarea>
+                  </div>
+
+                  <div style="padding-top:10px; border-top:1px solid var(--border-subtle);">
+                    <label for="offer-slot-input" style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Add Future Available Slots</label>
+                    <div style="display:flex; gap:8px;">
+                      <input id="offer-slot-input" type="datetime-local" class="input-field font-mono" value="${esc(f.slotInput)}" style="font-size:12px;" />
+                      <button type="button" data-action="queue-slot" class="btn btn-secondary" style="font-size:12px;">${ICONS.plus}<span>Add Slot</span></button>
+                    </div>
+                    ${
+                      f.queuedSlots.length > 0
+                        ? `<ul style="list-style:none; padding:0; margin:10px 0 0; display:flex; flex-direction:column; gap:6px;">
+                            ${f.queuedSlots
+                              .map(
+                                (iso) => `<li style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:9px; background:#f8fafc; border:1px solid var(--border-subtle); font-size:12px;">
+                                  <span class="font-mono tabular-nums">${formatSessionDateTime(iso)}</span>
+                                  <button type="button" data-remove-queued="${esc(iso)}" aria-label="Remove slot" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">${ICONS.trash}</button>
+                                </li>`
+                              )
+                              .join('')}
+                          </ul>`
+                        : ''
+                    }
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" style="width:100%; padding:11px 16px;">Publish Skill Offer</button>
+                </form>
+              </div>
+
+              <div class="stack-md">
+                <div class="surface-3d" style="overflow:hidden;">
+                  <div style="padding:20px 22px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <h2 style="font-size:17px; font-weight:700;">Incoming Bookings on Your Offers</h2>
+                      <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Sorted chronologically by start time. Mark completed after start time.</p>
+                    </div>
+                    <span class="font-mono tabular-nums" style="font-size:12px; color:var(--text-muted); font-weight:600;">${incoming.length} total</span>
+                  </div>
+
+                  ${
+                    incoming.length === 0
+                      ? '<div style="padding:40px 20px; text-align:center; font-size:13px; color:var(--text-muted);">No incoming bookings yet.</div>'
+                      : `<div>
+                          ${incoming
+                            .map((b) => {
+                              const canComplete = b.status === 'booked' && Date.now() >= new Date(b.startTime).getTime();
+                              return `
+                                <div style="padding:18px 22px; border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                                  <div>
+                                    <div style="font-size:12px; color:var(--text-muted);">
+                                      <span class="font-mono" style="font-weight:700; color:var(--text-primary);">${esc(b.id)}</span>
+                                      <span style="margin:0 5px;">·</span>
+                                      <span style="font-weight:700; color:${b.status === 'completed' ? 'var(--accent-green)' : b.status === 'booked' ? 'var(--accent-blue)' : 'var(--text-muted)'};">${b.status === 'booked' ? 'Booked' : b.status === 'completed' ? 'Completed' : 'Cancelled'}</span>
+                                      <span style="margin:0 5px;">·</span>
+                                      <span class="font-mono tabular-nums">+${b.creditsSpent} cr payout</span>
+                                    </div>
+                                    <div class="font-display" style="font-size:15px; font-weight:700; margin-top:3px;">${esc(b.skillTitle)}</div>
+                                    <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+                                      Learner: <strong>${esc(b.learnerName)}</strong> <span class="font-mono">(${esc(b.learnerRollNumber)})</span>
+                                    </div>
+                                    <div class="font-mono tabular-nums" style="font-size:12px; color:var(--text-muted); margin-top:2px;">${formatSessionDateTime(b.startTime)} · ${formatRelativeTime(b.startTime)}</div>
+                                  </div>
+                                  <div>
+                                    ${
+                                      b.status === 'booked'
+                                        ? `<button type="button" data-complete-booking="${esc(b.id)}" ${canComplete ? '' : 'disabled'} class="btn ${canComplete ? 'btn-green' : 'btn-secondary'}" style="font-size:12px;">
+                                            ${ICONS.check}
+                                            <span>${canComplete ? 'Mark Completed' : 'Starts Later'}</span>
+                                          </button>`
+                                        : b.status === 'completed'
+                                          ? `<span style="font-size:12px; font-weight:700; color:var(--accent-green);">Credited +${b.creditsSpent} cr</span>`
+                                          : '<span style="font-size:12px; color:var(--text-muted);">Cancelled</span>'
+                                    }
+                                  </div>
+                                </div>
+                              `;
+                            })
+                            .join('')}
+                        </div>`
+                  }
+                </div>
+
+                <div class="surface-3d" style="padding:22px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border-subtle);">
+                    <div>
+                      <h3 style="font-size:16px; font-weight:700;">Your Published Offers</h3>
+                      <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Add future open slots anytime</p>
+                    </div>
+                    <span class="font-mono tabular-nums" style="font-size:12px; color:var(--text-muted);">${myOffers.length} active</span>
+                  </div>
+
+                  <div style="margin-top:6px;">
+                    ${myOffers
+                      .map((o) => {
+                        const openCount = o.slots.filter((s) => !s.isBooked && new Date(s.startTime).getTime() > Date.now()).length;
+                        const isAdding = ui.addingSlotOfferId === o.id;
+                        return `
+                          <div style="padding:14px 0; border-bottom:1px solid var(--border-subtle);">
+                            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                              <div>
+                                <div style="font-size:12px; color:var(--text-muted);">${esc(o.category)} · ${esc(o.level)} · ${o.duration} min · <strong class="font-mono">${o.creditCost} cr</strong></div>
+                                <div class="font-display" style="font-size:14px; font-weight:700; margin-top:2px;">${esc(o.title)}</div>
+                                <div class="tabular-nums" style="font-size:12px; color:var(--accent-green); font-weight:600; margin-top:2px;">${openCount} future slot${openCount === 1 ? '' : 's'} open</div>
+                              </div>
+                              <button type="button" data-toggle-add-slot="${esc(o.id)}" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;">
+                                ${isAdding ? 'Close' : 'Add Slot'}
+                              </button>
+                            </div>
+                            ${
+                              isAdding
+                                ? `<div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; padding:10px; border-radius:10px; background:#f8fafc; border:1px solid var(--border-subtle);">
+                                    <input id="extra-slot-input" type="datetime-local" class="input-field font-mono" value="${esc(ui.extraSlotInput)}" style="flex:1; min-width:190px; font-size:12px;" />
+                                    <button type="button" data-save-extra-slot="${esc(o.id)}" class="btn btn-primary" style="font-size:12px;">Save Open Slot</button>
+                                  </div>`
+                                : ''
+                            }
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderBookingModal() {
+          if (!ui.bookingModalOfferId) return '';
+          const offer = state.offers.find((o) => o.id === ui.bookingModalOfferId);
+          if (!offer) return '';
+          const mentor = state.members.find((m) => m.id === offer.mentorId);
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const activeLearnerCount = state.bookings.filter(
+            (b) => b.learnerId === member.id && b.status === 'booked'
+          ).length;
+          const memberSchedule = state.bookings.filter(
+            (b) => b.status === 'booked' && (b.learnerId === member.id || b.mentorId === member.id)
+          );
+
+          const sortedSlots = offer.slots
+            .slice()
+            .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+
+          return `
+            <div class="modal-backdrop" role="dialog" aria-modal="true">
+              <div class="modal-card">
+                <div style="padding:20px 24px; border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                  <div>
+                    <div style="font-size:12px; font-weight:600; color:var(--accent-blue);">${esc(offer.category)} · ${esc(offer.level)} · ${offer.duration} min</div>
+                    <h3 class="font-display" style="font-size:20px; font-weight:700; margin-top:4px;">${esc(offer.title)}</h3>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Mentored by <strong>${esc(mentor ? mentor.name : '')}</strong></div>
+                  </div>
+                  <button type="button" data-close-modal aria-label="Close modal" style="background:none; border:none; cursor:pointer; padding:6px; color:var(--text-muted);">${ICONS.close}</button>
+                </div>
+
+                <div style="padding:12px 24px; background:#f8fafc; border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; font-size:12px; gap:10px;">
+                  <div class="tabular-nums">
+                    Cost: <strong>${offer.creditCost} credits</strong> · Your Balance: <strong style="color:${balance < offer.creditCost ? 'var(--accent-red)' : 'var(--accent-green)'};">${balance} credits</strong>
+                  </div>
+                  <div class="font-mono tabular-nums">Active Bookings: ${activeLearnerCount}/3</div>
+                </div>
+
+                <div style="padding:20px 24px; max-height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;">
+                  ${balance < offer.creditCost ? `<div class="alert-banner error">${ICONS.alert}<span>Insufficient credits. Need ${offer.creditCost - balance} more credit(s).</span></div>` : ''}
+                  ${activeLearnerCount >= 3 ? `<div class="alert-banner warn">${ICONS.alert}<span>Maximum 3 active bookings reached. Complete or cancel a session first.</span></div>` : ''}
+
+                  ${sortedSlots
+                    .map((slot) => {
+                      const ms = new Date(slot.startTime).getTime();
+                      const isPast = ms <= Date.now();
+                      const overlap = memberSchedule.find((b) =>
+                        hasTimeOverlap(ms, offer.duration, new Date(b.startTime).getTime(), b.duration)
+                      );
+                      const disabled =
+                        slot.isBooked ||
+                        isPast ||
+                        balance < offer.creditCost ||
+                        activeLearnerCount >= 3 ||
+                        Boolean(overlap);
+
+                      return `
+                        <div style="padding:13px 14px; border-radius:12px; border:1px solid ${overlap ? '#fde68a' : 'var(--border-subtle)'}; background:${slot.isBooked || isPast ? '#f8fafc' : '#fff'}; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                          <div>
+                            <div class="tabular-nums" style="font-size:13px; font-weight:700;">${formatSessionDateTime(slot.startTime)}</div>
+                            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                              ${
+                                slot.isBooked
+                                  ? 'Unavailable · Already booked'
+                                  : isPast
+                                    ? 'Unavailable · Past start time'
+                                    : overlap
+                                      ? 'Schedule conflict with ' + esc(overlap.skillTitle)
+                                      : offer.duration + ' min session · ' + formatRelativeTime(slot.startTime)
+                              }
+                            </div>
+                          </div>
+                          ${
+                            slot.isBooked
+                              ? '<span style="font-size:12px; font-weight:700; color:var(--text-muted);">Booked</span>'
+                              : isPast
+                                ? '<span style="font-size:12px; color:var(--text-muted);">Past Slot</span>'
+                                : `<button type="button" data-book-slot="${esc(offer.id)}:${esc(slot.id)}" ${disabled ? 'disabled' : ''} class="btn btn-primary" style="font-size:12px;">Book (${offer.creditCost} cr)</button>`
+                          }
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderToasts() {
+          const el = document.getElementById('toast-root');
+          if (!el) return;
+          el.innerHTML = ui.toasts
+            .map(
+              (t) => `
+              <div class="toast-item ${t.type}">
+                <span style="color:${t.type === 'success' ? 'var(--accent-green)' : t.type === 'error' ? 'var(--accent-red)' : 'var(--accent-blue)'}; margin-top:1px;">
+                  ${t.type === 'error' ? ICONS.alert : ICONS.check}
+                </span>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:13px; font-weight:700;">${esc(t.title)}</div>
+                  <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${esc(t.message)}</div>
+                </div>
+                <button type="button" data-dismiss-toast="${esc(t.id)}" style="background:none; border:none; cursor:pointer; color:var(--text-muted);">${ICONS.close}</button>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        function render() {
+          const member = getCurrentMember();
+          const balance = calculateBalance(member.id, state.transactions);
+          const activeLearnerCount = state.bookings.filter(
+            (b) => b.learnerId === member.id && b.status === 'booked'
+          ).length;
+          const pendingMentorCount = state.bookings.filter(
+            (b) => b.mentorId === member.id && b.status === 'booked'
+          ).length;
+
+          const navItems = [
+            { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: ICONS.dashboard, badge: null },
+            { id: 'marketplace', label: 'Skill Marketplace', short: 'Explore', icon: ICONS.marketplace, badge: null },
+            { id: 'wallet', label: 'Credit Wallet', short: 'Wallet', icon: ICONS.wallet, badge: null },
+            { id: 'sessions', label: 'My Sessions', short: 'Sessions', icon: ICONS.sessions, badge: activeLearnerCount || null },
+            { id: 'mentor', label: 'Mentor Desk', short: 'Mentor', icon: ICONS.mentor, badge: pendingMentorCount || null },
+          ];
+
+          const titles = {
+            dashboard: ['Student Dashboard', 'Overview of your campus credit economy and active sessions'],
+            marketplace: ['Skill Marketplace', 'Discover verified peer mentors and book open 1-on-1 slots'],
+            wallet: ['Credit Wallet', 'Transparent ledger calculated from your 10-credit starting grant'],
+            sessions: ['My Sessions', 'Track booked sessions, cancellation refunds, and mentor ratings'],
+            mentor: ['Mentor Desk', 'Publish skill offers, manage time slots, and complete sessions'],
+          };
+
+          const [pageTitle, pageSub] = titles[ui.section];
+          const bodyHtml =
+            ui.section === 'dashboard'
+              ? renderDashboard()
+              : ui.section === 'marketplace'
+                ? renderMarketplace()
+                : ui.section === 'wallet'
+                  ? renderWallet()
+                  : ui.section === 'sessions'
+                    ? renderSessions()
+                    : renderMentorDesk();
+
+          document.getElementById('app').innerHTML = `
+            <div class="app-shell">
+              <aside class="sidebar">
+                <div class="sidebar-brand">
+                  <div class="brand-mark">${ICONS.logo}</div>
+                  <span class="brand-name">SkillSwap</span>
+                </div>
+                <nav class="sidebar-nav" aria-label="Primary">
+                  ${navItems
+                    .map(
+                      (n) => `<button type="button" data-nav="${n.id}" class="nav-btn ${ui.section === n.id ? 'active' : ''}">
+                        <span class="nav-btn-left">${n.icon}<span>${n.label}</span></span>
+                        ${n.badge ? `<span class="nav-badge tabular-nums">${n.badge}</span>` : ''}
+                      </button>`
+                    )
+                    .join('')}
+                </nav>
+                <div class="sidebar-footer">
+                  <div class="member-mini">
+                    <div style="position:relative; width:38px; height:38px; border-radius:999px; background:#f2cc0c; color:#111318; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(242,204,12,0.5); overflow:hidden; flex-shrink:0;">
+                      <span>${esc(member.name.split(' ').map((p) => p[0]).join('').slice(0, 2))}</span>
+                      <img src="${esc(member.avatarUrl)}" alt="${esc(member.name)}" referrerpolicy="no-referrer" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'" />
+                    </div>
+                    <div style="min-width:0;">
+                      <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(member.name)}</div>
+                      <div class="font-mono tabular-nums" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(member.rollNumber)}</div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <div class="main-wrapper">
+                <header class="topbar">
+                  <div class="topbar-inner">
+                    <div class="topbar-title-wrap">
+                      <div class="mobile-brand-icon">${ICONS.logo}</div>
+                      <div style="min-width:0;">
+                        <h1 class="topbar-title">${pageTitle}</h1>
+                        <p class="topbar-sub">${pageSub}</p>
+                      </div>
+                    </div>
+                    <div class="topbar-actions">
+                      <button type="button" data-nav="wallet" class="wallet-chip-btn tabular-nums">
+                        <span style="color:var(--accent-blue);">${ICONS.wallet}</span>
+                        <span>${balance} Credits</span>
+                      </button>
+                      <div class="member-dropdown-wrap">
+                        <button type="button" data-action="toggle-member-menu" class="member-trigger">
+                          <span style="position:relative; width:24px; height:24px; border-radius:999px; background:#f2cc0c; color:#111318; font-weight:800; font-size:10px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                            <span>${esc(member.name.split(' ').map((p) => p[0]).join('').slice(0, 2))}</span>
+                            <img src="${esc(member.avatarUrl)}" alt="${esc(member.name)}" referrerpolicy="no-referrer" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'" />
+                          </span>
+                          <span class="member-trigger-name">${esc(member.name)}</span>
+                          ${ICONS.chevronDown}
+                        </button>
+                        ${
+                          ui.memberMenuOpen
+                            ? `<div class="member-menu">
+                                <div style="padding:6px 10px; font-size:11px; font-weight:700; color:var(--text-muted);">Switch Student Profile</div>
+                                ${state.members
+                                  .map(
+                                    (m) => `<button type="button" data-switch-member="${esc(m.id)}" class="member-option ${m.id === member.id ? 'selected' : ''}">
+                                      <span style="position:relative; width:30px; height:30px; border-radius:999px; background:#f2cc0c; color:#111318; font-weight:800; font-size:11px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                                        <span>${esc(m.name.split(' ').map((p) => p[0]).join('').slice(0, 2))}</span>
+                                        <img src="${esc(m.avatarUrl)}" alt="${esc(m.name)}" referrerpolicy="no-referrer" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'" />
+                                      </span>
+                                      <div style="min-width:0; flex:1;">
+                                        <div style="font-size:13px; font-weight:600;">${esc(m.name)}</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">${esc(m.department)}</div>
+                                      </div>
+                                    </button>`
+                                  )
+                                  .join('')}
+                              </div>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </header>
+
+                <main class="page-viewport">${bodyHtml}</main>
+              </div>
+
+              <nav class="mobile-nav" aria-label="Mobile navigation">
+                ${navItems
+                  .map(
+                    (n) => `<button type="button" data-nav="${n.id}" class="mobile-nav-btn ${ui.section === n.id ? 'active' : ''}">
+                      ${n.icon}
+                      <span>${n.short}</span>
+                    </button>`
+                  )
+                  .join('')}
+              </nav>
+            </div>
+            ${renderBookingModal()}
+            <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+          `;
+
+          renderToasts();
+          attachInteractive3DEffects();
+        }
+
+        // --- Tactile 3D Perspective Pointer Tracking ---
+        function attachInteractive3DEffects() {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+          }
+          document.querySelectorAll('[data-tilt]').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+              const r = card.getBoundingClientRect();
+              const px = (e.clientX - r.left) / r.width;
+              const py = (e.clientY - r.top) / r.height;
+              const rx = ((0.5 - py) * 7).toFixed(2);
+              const ry = ((px - 0.5) * 7).toFixed(2);
+              card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(3px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+              card.style.transform = '';
+            });
+          });
+
+          const pass = document.getElementById('credit-pass-3d');
+          if (pass) {
+            pass.addEventListener('mousemove', (e) => {
+              const r = pass.getBoundingClientRect();
+              const px = (e.clientX - r.left) / r.width;
+              const py = (e.clientY - r.top) / r.height;
+              const rx = ((0.5 - py) * 14).toFixed(2);
+              const ry = ((px - 0.5) * 16).toFixed(2);
+              pass.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+              const glare = pass.querySelector('.credit-pass-glare');
+              if (glare) {
+                glare.style.background = `radial-gradient(420px circle at ${Math.round(px * 100)}% ${Math.round(py * 100)}%, rgba(255,255,255,0.18), transparent 55%)`;
+              }
+            });
+            pass.addEventListener('mouseleave', () => {
+              pass.style.transform = 'rotateX(-3deg) rotateY(5deg)';
+            });
+          }
+        }
+
+        // --- Delegated Event Handling ---
+        document.addEventListener('click', (e) => {
+          const t = e.target;
+          const btn = t.closest('button');
+
+          if (ui.memberMenuOpen && !t.closest('.member-dropdown-wrap')) {
+            ui.memberMenuOpen = false;
+            render();
+            return;
+          }
+
+          if (!btn) {
+            if (t.classList.contains('modal-backdrop')) {
+              ui.bookingModalOfferId = null;
+              render();
+            }
+            return;
+          }
+
+          if (btn.dataset.nav) {
+            ui.section = btn.dataset.nav;
+            ui.memberMenuOpen = false;
+            render();
+            return;
+          }
+          if (btn.dataset.switchMember) {
+            switchMember(btn.dataset.switchMember);
+            return;
+          }
+          if (btn.dataset.marketCat) {
+            ui.category = btn.dataset.marketCat;
+            render();
+            return;
+          }
+          if (btn.dataset.openOffer) {
+            ui.bookingModalOfferId = btn.dataset.openOffer;
+            render();
+            return;
+          }
+          if (btn.hasAttribute('data-close-modal')) {
+            ui.bookingModalOfferId = null;
+            render();
+            return;
+          }
+          if (btn.dataset.bookSlot) {
+            const [offerId, slotId] = btn.dataset.bookSlot.split(':');
+            bookSlot(offerId, slotId);
+            return;
+          }
+          if (btn.dataset.walletFilter) {
+            ui.walletFilter = btn.dataset.walletFilter;
+            render();
+            return;
+          }
+          if (btn.dataset.sessFilter) {
+            ui.sessionsFilter = btn.dataset.sessFilter;
+            render();
+            return;
+          }
+          if (btn.dataset.askCancel) {
+            ui.confirmCancelId = btn.dataset.askCancel;
+            render();
+            return;
+          }
+          if (btn.hasAttribute('data-abort-cancel')) {
+            ui.confirmCancelId = null;
+            render();
+            return;
+          }
+          if (btn.dataset.confirmCancel) {
+            cancelBooking(btn.dataset.confirmCancel);
+            return;
+          }
+          if (btn.dataset.pickStar) {
+            const [bId, star] = btn.dataset.pickStar.split(':');
+            ui.pendingRatings[bId] = Number(star);
+            render();
+            return;
+          }
+          if (btn.dataset.submitRating) {
+            const bId = btn.dataset.submitRating;
+            rateBooking(bId, ui.pendingRatings[bId]);
+            return;
+          }
+          if (btn.dataset.completeBooking) {
+            completeBooking(btn.dataset.completeBooking);
+            return;
+          }
+          if (btn.dataset.dur) {
+            ui.mentorForm.duration = Number(btn.dataset.dur);
+            render();
+            return;
+          }
+          if (btn.dataset.removeQueued) {
+            ui.mentorForm.queuedSlots = ui.mentorForm.queuedSlots.filter((s) => s !== btn.dataset.removeQueued);
+            render();
+            return;
+          }
+          if (btn.dataset.toggleAddSlot) {
+            const id = btn.dataset.toggleAddSlot;
+            ui.addingSlotOfferId = ui.addingSlotOfferId === id ? null : id;
+            ui.extraSlotInput = defaultFutureSlot(36);
+            render();
+            return;
+          }
+          if (btn.dataset.saveExtraSlot) {
+            addSlotToExistingOffer(btn.dataset.saveExtraSlot);
+            return;
+          }
+          if (btn.dataset.dismissToast) {
+            ui.toasts = ui.toasts.filter((x) => x.id !== btn.dataset.dismissToast);
+            renderToasts();
+            return;
+          }
+
+          const action = btn.dataset.action;
+          if (action === 'toggle-member-menu') {
+            ui.memberMenuOpen = !ui.memberMenuOpen;
+            render();
+          } else if (action === 'ask-reset') {
+            ui.confirmReset = true;
+            render();
+          } else if (action === 'abort-reset') {
+            ui.confirmReset = false;
+            render();
+          } else if (action === 'confirm-reset') {
+            resetDemoData();
+          } else if (action === 'start-roll-edit') {
+            ui.editingRoll = true;
+            render();
+          } else if (action === 'cancel-roll-edit') {
+            ui.editingRoll = false;
+            render();
+          } else if (action === 'reset-market-filters') {
+            ui.searchQuery = '';
+            ui.category = 'All';
+            ui.level = 'All';
+            render();
+          } else if (action === 'export-csv') {
+            exportCsv();
+          } else if (action === 'queue-slot') {
+            const f = ui.mentorForm;
+            f.error = null;
+            if (!f.slotInput) {
+              f.error = 'Choose a date and time first.';
+              return render();
+            }
+            const ms = new Date(f.slotInput).getTime();
+            if (isNaN(ms) || ms <= Date.now()) {
+              f.error = 'Slot time must be in the future.';
+              return render();
+            }
+            const iso = new Date(ms).toISOString();
+            if (f.queuedSlots.includes(iso)) {
+              f.error = 'This slot is already queued.';
+              return render();
+            }
+            f.queuedSlots = f.queuedSlots.concat([iso]).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+            f.slotInput = toLocalDateTimeInput(new Date(ms + 2 * 3600000));
+            render();
+          }
+        });
+
+        document.addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.id === 'market-search') {
+            ui.searchQuery = t.value;
+            const pos = t.selectionStart;
+            render();
+            const el = document.getElementById('market-search');
+            if (el) {
+              el.focus();
+              if (pos != null) el.setSelectionRange(pos, pos);
+            }
+          } else if (t.id === 'offer-title') {
+            ui.mentorForm.title = t.value;
+          } else if (t.id === 'offer-desc') {
+            ui.mentorForm.description = t.value;
+          } else if (t.id === 'offer-slot-input') {
+            ui.mentorForm.slotInput = t.value;
+          } else if (t.id === 'extra-slot-input') {
+            ui.extraSlotInput = t.value;
+          }
+        });
+
+        document.addEventListener('change', (e) => {
+          const t = e.target;
+          if (t.dataset.action === 'switch-member-select') {
+            switchMember(t.value);
+          } else if (t.id === 'market-level') {
+            ui.level = t.value;
+            render();
+          } else if (t.id === 'market-sort') {
+            ui.sortBy = t.value;
+            render();
+          } else if (t.id === 'offer-cat') {
+            ui.mentorForm.category = t.value;
+          } else if (t.id === 'offer-lvl') {
+            ui.mentorForm.level = t.value;
+          } else if (t.id === 'offer-cost') {
+            ui.mentorForm.creditCost = Number(t.value);
+          }
+        });
+
+        document.addEventListener('submit', (e) => {
+          const t = e.target;
+          if (t.id === 'roll-form') {
+            e.preventDefault();
+            const inp = document.getElementById('roll-input');
+            updateRollNumber(inp ? inp.value : '');
+          } else if (t.id === 'mentor-offer-form') {
+            e.preventDefault();
+            publishOffer();
+          }
+        });
+
+        render();
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
